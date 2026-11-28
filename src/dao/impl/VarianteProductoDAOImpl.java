@@ -1,6 +1,7 @@
 package dao.impl;
 
 import dao.VarianteProductoDAO;
+import models.ProductoVentaModel;
 import models.VarianteProductoModel;
 import services.DatabaseConnector;
 
@@ -108,5 +109,49 @@ public class VarianteProductoDAOImpl implements VarianteProductoDAO {
             System.out.println("Error al eliminar: " + e.getMessage());
             return false;
         }
+    }
+
+    @Override
+    public ProductoVentaModel buscarParaVenta(int idVariante) {
+        String sql = """
+                SELECT
+                    vp.id_variante,
+                    vp.id_producto,
+                    p.nombre AS nombre_producto,
+                    vp.talla,
+                    vp.color,
+                    p.precio,
+                    vp.stock
+                FROM variante_producto vp
+                INNER JOIN producto p
+                    ON vp.id_producto = p.id_producto
+                WHERE vp.id_variante = ?
+                  AND p.activo = 'S'
+                """;
+
+        try (Connection cn = DatabaseConnector.getConnection();
+             PreparedStatement ps = cn.prepareStatement(sql)) {
+
+            ps.setInt(1, idVariante);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return new ProductoVentaModel(
+                            rs.getInt("id_variante"),
+                            rs.getInt("id_producto"),
+                            rs.getString("nombre_producto"),
+                            rs.getString("talla"),
+                            rs.getString("color"),
+                            rs.getDouble("precio"),
+                            rs.getInt("stock")
+                    );
+                }
+            }
+
+        } catch (SQLException e) {
+            System.out.println("Error al buscar producto para venta: " + e.getMessage());
+        }
+
+        return null;
     }
 }

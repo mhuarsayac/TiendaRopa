@@ -2,6 +2,7 @@ package controllers;
 
 import dao.VarianteProductoDAO;
 import dao.impl.VarianteProductoDAOImpl;
+import models.ProductoVentaModel;
 import models.VarianteProductoModel;
 
 public class VarianteProductoController {
@@ -54,5 +55,9 @@ public class VarianteProductoController {
         } else {
             System.out.println("No se elimino la variante");
         }
+    }
+
+    public ProductoVentaModel buscarParaVenta(int idVariante) {
+        return varianteProductoDAO.buscarParaVenta(idVariante);
     }
 }
