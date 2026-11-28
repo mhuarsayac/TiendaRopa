@@ -513,7 +513,7 @@ public class MainView {
             }
 
             double precioUnitario = producto.getPrecio();
-            double subtotal = Math.round(cantidad * precioUnitario * 100.0  ) / 100.0;
+            double subtotal = Math.round(cantidad * precioUnitario * 100.0) / 100.0;
 
             total += subtotal;
 
@@ -563,6 +563,8 @@ public class MainView {
                     detalle.getPrecioUnitario(),
                     detalle.getSubtotal()
             );
+
+            boolean stockActualizado = varianteProductoController.descontarStock(detalle.getIdVariante(), detalle.getCantidad());
         }
 
         System.out.println("\nVenta registrada correctamente.");
