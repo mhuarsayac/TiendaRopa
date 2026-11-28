@@ -1,7 +1,9 @@
 package controllers;
 
+import dao.ClienteDAO;
 import dao.ProductoDAO;
 import dao.VentaDAO;
+import dao.impl.ClienteDAOImpl;
 import dao.impl.ProductoDAOImpl;
 import dao.impl.VentaDAOImpl;
 import models.BonoModel;
@@ -10,6 +12,7 @@ import models.VentaModel;
 public class VentaController {
     private final VentaDAO ventaDAO = new VentaDAOImpl();
     private final ProductoDAO productoDAO = new ProductoDAOImpl();
+    private final ClienteDAO clienteDAO = new ClienteDAOImpl();
 
     public void registrar(int idVenta, String idEmpleado, String idCliente, String fechaHora,
                           double total, String estado) {
@@ -17,6 +20,18 @@ public class VentaController {
             System.out.println("No hay productos disponibles para realizar la venta");
             return;
         }
+
+        if (ventaDAO.buscarPorCodigo(idVenta) != null) {
+            System.out.println("Ya existe una venta con ese codigo");
+            return;
+        }
+
+        // verifica que exista el cliente en el sistema para poder registrar su venta
+        if (clienteDAO.buscarPorCodigo(idCliente) == null) {
+            System.out.println("No existe un cliente con ese codigo");
+            return;
+        }
+        
         VentaModel p = new VentaModel(idVenta, idEmpleado, idCliente, fechaHora, total, estado);
         if (ventaDAO.insertar(p)) {
             System.out.println("Venta registrado.");

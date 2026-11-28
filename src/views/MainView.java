@@ -55,7 +55,7 @@ public class MainView {
                 System.out.println("\nBienvenido, " + empleado.getPrimerNombre() + " (" + empleado.getTipo() + ")");
 
                 if (empleado.getTipo().equalsIgnoreCase("ADMINISTRADOR")) {
-                    ejecutarMenuAdministrador();
+                    ejecutarMenuAdministrador(empleado.getIdEmpleado());
                 } else {
                     ejecutarMenuVendedor(empleado.getIdEmpleado());
                 }
@@ -89,7 +89,7 @@ public class MainView {
                     buscarProducto();
                     break;
                 case 3:
-                    registrarVenta();
+                    registrarVenta(idEmpleado);
                     break;
                 case 4:
                     ventaController.mostrarTodosEmpleado(idEmpleado);
@@ -138,7 +138,7 @@ public class MainView {
         System.out.println("23. Cerrar sesión");
     }
 
-    private void ejecutarMenuAdministrador() {
+    private void ejecutarMenuAdministrador(String idEmpleado) {
         boolean sesionActiva = true;
         while (sesionActiva) {
             mostrarMenuAdministrador();
@@ -172,13 +172,13 @@ public class MainView {
                     ventaController.mostrarTodos();
                     break;
                 case 9:
-                    registrarVenta();
+                    registrarVenta(idEmpleado);
                     break;
                 case 10:
                     empleadoController.mostrarTodos();
                     System.out.print("\nID Empleado a buscar sus ventas: ");
-                    String idEmpleado = leerTextoNoVacio();
-                    ventaController.mostrarTodosEmpleado(idEmpleado);
+                    String idEmpleadoBuscarVentas = leerTextoNoVacio();
+                    ventaController.mostrarTodosEmpleado(idEmpleadoBuscarVentas);
                     break;
                 case 11:
                     detalleVentaController.mostrarTodos();
@@ -464,19 +464,17 @@ public class MainView {
         productoController.registrar(idProducto, codigo, nombre, descripcion, precio, idGenero, idCategoria, activo);
     }
 
-    private void registrarVenta() {
+    private void registrarVenta(String idEmpleado) {
         System.out.print("\nidVenta: ");
         int idVenta = leerEnteroPositivo();
-        System.out.print("idEmpleado: ");
-        String idEmpleado = leerId();
         System.out.print("idCliente: ");
-        String idCliente = leerId();
+        String idCliente = leerTextoNoVacio();
         System.out.print("Fecha (AAAA-MM-DD, no futura): ");
         String fechaHora = leerFechaNoFutura().toString();
         System.out.print("Total (mayor que 0): ");
         double total = leerDecimalPositivo();
-        System.out.print("Activo (ACTIVO / INACTIVO): ");
-        String activo = leerActivo();
+        System.out.print("Estado (REGISTRADA / ANULADA): ");
+        String activo = leerEstado();
         ventaController.registrar(idVenta, idEmpleado, idCliente, fechaHora, total, activo);
     }
 
@@ -635,6 +633,11 @@ public class MainView {
     //ACTIVO o INACTIVO (usuario, producto, venta).
     private static String leerActivo() {
         return leerDeLista(Validador.ESTADOS_ACTIVO);
+    }
+
+    //REGISTRADA o ANULADA (venta).
+    private static String leerEstado() {
+        return leerDeLista(Validador.ESTADOS);
     }
 
     //Fecha real que no sea futura.

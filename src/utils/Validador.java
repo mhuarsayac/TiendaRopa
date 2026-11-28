@@ -16,12 +16,14 @@ public final class Validador {
     // ---------------------------------------------------------------
     public static final String ACTIVO = "ACTIVO";
     public static final String INACTIVO = "INACTIVO";
+    public static final String REGISTRADA = "REGISTRADA";
+    public static final String ANULADA = "ANULADA";
     /** Estados válidos para: usuario.activo, producto.activo, venta.estado */
     public static final String[] ESTADOS_ACTIVO = {ACTIVO, INACTIVO};
 
     public static final String[] TIPOS_EMPLEADO = {"ADMINISTRADOR", "VENDEDOR"};
     public static final String[] ESTADOS_EMPLEADO = {"ACTIVO", "SUSPENDIDO", "DESPEDIDO"};
-
+    public static final String[] ESTADOS = {REGISTRADA, ANULADA};
     // ---------------------------------------------------------------
     // NÚMEROS
     // ---------------------------------------------------------------
