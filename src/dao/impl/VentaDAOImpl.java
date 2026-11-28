@@ -189,7 +189,42 @@ public class VentaDAOImpl implements VentaDAO {
             """;
 
         try (Connection cn = DatabaseConnector.getConnection();
-             PreparedStatement ps = cn.prepareStatement(sql)) {
+                PreparedStatement ps = cn.prepareStatement(sql)) {
+
+            ps.setString(1, p.getIdEmpleado());
+            ps.setString(2, p.getIdCliente());
+            ps.setString(3, p.getFechaHora());
+            ps.setDouble(4, p.getTotal());
+            ps.setString(5, p.getEstado());
+
+            ps.executeUpdate();
+
+            String sqlId = "SELECT LAST_INSERT_ID()";
+
+            try (PreparedStatement psId = cn.prepareStatement(sqlId);
+                 ResultSet rs = psId.executeQuery()) {
+
+                if (rs.next()) {
+                    return rs.getInt(1);
+                }
+            }
+
+        } catch (SQLException e) {
+            System.out.println("Error al insertar venta: " + e.getMessage());
+        }
+
+        return -1;
+    }
+
+    @Override
+    public int insertarYObtenerId(Connection cn, VentaModel p) {
+        String sql = """
+            INSERT INTO venta
+            (id_empleado, id_cliente, fecha_hora, total, estado)
+            VALUES (?, ?, ?, ?, ?)
+            """;
+
+        try (PreparedStatement ps = cn.prepareStatement(sql)) {
 
             ps.setString(1, p.getIdEmpleado());
             ps.setString(2, p.getIdCliente());

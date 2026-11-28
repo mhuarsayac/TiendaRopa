@@ -536,35 +536,18 @@ public class MainView {
         System.out.println("Total: S/ " + total);
 
         // Registrar venta y obtener el ID generado por MySQL
-        int idVenta = ventaController.registrar(
+        int idVenta = ventaController.registrarVentaConDetalles(
                 idEmpleado,
                 idCliente,
                 fechaHora,
                 total,
-                estado
+                estado,
+                detalles
         );
 
         if (idVenta == -1) {
             System.out.println("No se pudo registrar la venta.");
             return;
-        }
-
-        // Ahora que conocemos el ID de la venta,
-        // lo asignamos a cada detalle.
-        for (DetalleVentaModel detalle : detalles) {
-
-            detalle.setIdVenta(idVenta);
-
-            detalleVentaController.registrar(
-                    detalle.getIdDetalle(),
-                    detalle.getIdVenta(),
-                    detalle.getIdVariante(),
-                    detalle.getCantidad(),
-                    detalle.getPrecioUnitario(),
-                    detalle.getSubtotal()
-            );
-
-            boolean stockActualizado = varianteProductoController.descontarStock(detalle.getIdVariante(), detalle.getCantidad());
         }
 
         System.out.println("\nVenta registrada correctamente.");

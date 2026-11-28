@@ -180,4 +180,32 @@ public class VarianteProductoDAOImpl implements VarianteProductoDAO {
             return false;
         }
     }
+
+    // descontarStock para la transaccion donde usaran la misma conexion que insertar venta y detalle_venta
+    @Override
+    public boolean descontarStock(Connection cn, int idVariante, int cantidad) {
+
+        String sql = """
+                UPDATE variante_producto
+                SET stock = stock - ?
+                WHERE id_variante = ?
+                  AND stock >= ?
+                """;
+
+        try (PreparedStatement ps = cn.prepareStatement(sql)) {
+
+            ps.setInt(1, cantidad);
+            ps.setInt(2, idVariante);
+            ps.setInt(3, cantidad);
+
+            int filasAfectadas = ps.executeUpdate();
+
+            return filasAfectadas > 0;
+
+        } catch (SQLException e) {
+            throw new RuntimeException(
+                    "Error al descontar stock: " + e.getMessage(), e
+            );
+        }
+    }
 }

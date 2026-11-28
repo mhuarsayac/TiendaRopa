@@ -36,6 +36,30 @@ public class DetalleVentaDAOImpl implements DetalleVentaDAO {
         }
     }
 
+    // insertar para la transaccion donde usaran la misma conexion que descontarStock y insertar venta
+    @Override
+    public boolean insertar(Connection cn, DetalleVentaModel p) {
+        String sql = "INSERT INTO detalle_venta (id_venta, id_variante, " +
+                "cantidad, precio_unitario, subtotal) " +
+                "VALUES (?, ?, ?, ?, ?)";
+
+        try (PreparedStatement ps = cn.prepareStatement(sql)) {
+
+            ps.setInt(1, p.getIdVenta());
+            ps.setInt(2, p.getIdVariante());
+            ps.setInt(3, p.getCantidad());
+            ps.setDouble(4, p.getPrecioUnitario());
+            ps.setDouble(5, p.getSubtotal());
+
+            int filasAfectadas = ps.executeUpdate();
+            return filasAfectadas > 0;
+
+        } catch (SQLException e) {
+            System.out.println("Error al insertar: " + e.getMessage());
+            return false;
+        }
+    }
+
     @Override
     public List<DetalleVentaModel> listarTodos() {
         List<DetalleVentaModel> lista = new ArrayList<>();
