@@ -13,24 +13,20 @@ public class VentaDAOImpl implements VentaDAO {
 
     @Override
     public boolean insertar(VentaModel p) {
-        try {
-            String sql = "INSERT INTO venta (id_venta, id_empleado, " +
-                    "id_cliente, fecha_hora, total, estado) " +
-                    "VALUES (?, ?, ?, ?, ?, ?)";
-            Connection cn = DatabaseConnector.getConnection();
-            PreparedStatement ps = cn.prepareStatement(sql);
-            ps.setInt(1, p.getIdVenta());
-            ps.setString(2, p.getIdEmpleado());
-            ps.setString(3, p.getIdCliente());
-            ps.setString(4, p.getFechaHora());
-            ps.setDouble(5, p.getTotal());
-            ps.setString(6, p.getEstado());
+        String sql = "INSERT INTO venta (id_empleado, id_cliente, fecha_hora, total, estado) " +
+                "VALUES (?, ?, ?, ?, ?, ?)";
+
+        try (Connection cn = DatabaseConnector.getConnection();
+             PreparedStatement ps = cn.prepareStatement(sql)) {
+
+            ps.setString(1, p.getIdEmpleado());
+            ps.setString(2, p.getIdCliente());
+            ps.setString(3, p.getFechaHora());
+            ps.setDouble(4, p.getTotal());
+            ps.setString(5, p.getEstado());
+
             int filasAfectadas = ps.executeUpdate();
-            if (filasAfectadas > 0) {
-                return true;
-            } else {
-                return false;
-            }
+            return filasAfectadas > 0;
         } catch (SQLException e) {
             System.out.println("Error al insertar: " + e.getMessage());
             return false;
@@ -40,11 +36,12 @@ public class VentaDAOImpl implements VentaDAO {
     @Override
     public List<VentaModel> listarTodos() {
         List<VentaModel> lista = new ArrayList<>();
-        try {
-            String sql = "SELECT * FROM venta";
-            Connection cn = DatabaseConnector.getConnection();
-            PreparedStatement ps = cn.prepareStatement(sql);
-            ResultSet rs = ps.executeQuery();
+        String sql = "SELECT * FROM venta";
+
+        try (Connection cn = DatabaseConnector.getConnection();
+             PreparedStatement ps = cn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+
             while (rs.next()) {
                 lista.add(new VentaModel(
                         rs.getInt("id_venta"),
@@ -63,22 +60,25 @@ public class VentaDAOImpl implements VentaDAO {
 
     @Override
     public VentaModel buscarPorCodigo(Integer codigo) {
-        try {
-            String sql = "SELECT * FROM venta WHERE id_venta = ?";
-            Connection cn = DatabaseConnector.getConnection();
-            PreparedStatement ps = cn.prepareStatement(sql);
+        String sql = "SELECT * FROM venta WHERE id_venta = ?";
+        try (Connection cn = DatabaseConnector.getConnection();
+             PreparedStatement ps = cn.prepareStatement(sql)){
+
             ps.setInt(1, codigo);
-            ResultSet rs = ps.executeQuery();
-            if (rs.next()) {
-                return new VentaModel(
-                        rs.getInt("id_venta"),
-                        rs.getString("id_empleado"),
-                        rs.getString("id_cliente"),
-                        rs.getString("fecha_hora"),
-                        rs.getDouble("total"),
-                        rs.getString("estado")
-                );
+
+            try(ResultSet rs = ps.executeQuery()){
+                if (rs.next()) {
+                    return new VentaModel(
+                            rs.getInt("id_venta"),
+                            rs.getString("id_empleado"),
+                            rs.getString("id_cliente"),
+                            rs.getString("fecha_hora"),
+                            rs.getDouble("total"),
+                            rs.getString("estado")
+                    );
+                }
             }
+
 
         } catch (SQLException e) {
             System.out.println("Error al buscar: " + e.getMessage());
@@ -88,19 +88,16 @@ public class VentaDAOImpl implements VentaDAO {
 
     @Override
     public boolean actualizar(VentaModel c) {
-        try {
-            String sql = "UPDATE venta SET total = ?, estado = ? WHERE id_venta = ?";
-            Connection cn = DatabaseConnector.getConnection();
-            PreparedStatement ps = cn.prepareStatement(sql);
+        String sql = "UPDATE venta SET total = ?, estado = ? WHERE id_venta = ?";
+        try (Connection cn = DatabaseConnector.getConnection();
+             PreparedStatement ps = cn.prepareStatement(sql)){
+
             ps.setDouble(1, c.getTotal());
             ps.setString(2, c.getEstado());
             ps.setInt(3, c.getIdVenta());
+
             int filasAfectadas = ps.executeUpdate();
-            if (filasAfectadas > 0) {
-                return true;
-            } else {
-                return false;
-            }
+            return filasAfectadas > 0;
         } catch (SQLException e) {
             System.out.println("Error al actualizar: " + e.getMessage());
             return false;
@@ -109,17 +106,14 @@ public class VentaDAOImpl implements VentaDAO {
 
     @Override
     public boolean eliminar(Integer codigo) {
-        try {
-            String sql = "DELETE FROM vemta WHERE id_venta = ?";
-            Connection cn = DatabaseConnector.getConnection();
-            PreparedStatement ps = cn.prepareStatement(sql);
+        String sql = "DELETE FROM venta WHERE id_venta = ?";
+        try (Connection cn = DatabaseConnector.getConnection();
+             PreparedStatement ps = cn.prepareStatement(sql)){
+
             ps.setInt(1, codigo);
+
             int filasAfectadas = ps.executeUpdate();
-            if (filasAfectadas > 0) {
-                return true;
-            } else {
-                return false;
-            }
+            return filasAfectadas > 0;
         } catch (SQLException e) {
             System.out.println("Error al eliminar: " + e.getMessage());
             return false;
@@ -184,5 +178,41 @@ public class VentaDAOImpl implements VentaDAO {
             System.out.println("Error al consultar bonos: " + e.getMessage());
         }
         return lista;
+    }
+
+    @Override
+    public int insertarYObtenerId(VentaModel p) {
+        String sql = """
+            INSERT INTO venta
+            (id_empleado, id_cliente, fecha_hora, total, estado)
+            VALUES (?, ?, ?, ?, ?)
+            """;
+
+        try (Connection cn = DatabaseConnector.getConnection();
+             PreparedStatement ps = cn.prepareStatement(sql)) {
+
+            ps.setString(1, p.getIdEmpleado());
+            ps.setString(2, p.getIdCliente());
+            ps.setString(3, p.getFechaHora());
+            ps.setDouble(4, p.getTotal());
+            ps.setString(5, p.getEstado());
+
+            ps.executeUpdate();
+
+            String sqlId = "SELECT LAST_INSERT_ID()";
+
+            try (PreparedStatement psId = cn.prepareStatement(sqlId);
+                 ResultSet rs = psId.executeQuery()) {
+
+                if (rs.next()) {
+                    return rs.getInt(1);
+                }
+            }
+
+        } catch (SQLException e) {
+            System.out.println("Error al insertar venta: " + e.getMessage());
+        }
+
+        return -1;
     }
 }

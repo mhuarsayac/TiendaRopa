@@ -1,12 +1,16 @@
 package views;
 
 import controllers.*;
+import models.DetalleVentaModel;
 import models.EmpleadoModel;
+import models.ProductoVentaModel;
 import services.DatabaseConnector;
 import utils.Validador;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Scanner;
 
 public class MainView {
@@ -465,17 +469,71 @@ public class MainView {
     }
 
     private void registrarVenta(String idEmpleado) {
-        System.out.print("\nidVenta: ");
-        int idVenta = leerEnteroPositivo();
+        List<DetalleVentaModel> detalles = new ArrayList<>();
+
+        System.out.println("\n===== REGISTRAR VENTA =====");
+
         System.out.print("idCliente: ");
         String idCliente = leerTextoNoVacio();
+
         System.out.print("Fecha (AAAA-MM-DD, no futura): ");
         String fechaHora = leerFechaNoFutura().toString();
-        System.out.print("Total (mayor que 0): ");
-        double total = leerDecimalPositivo();
-        System.out.print("Estado (REGISTRADA / ANULADA): ");
-        String activo = leerEstado();
-        ventaController.registrar(idVenta, idEmpleado, idCliente, fechaHora, total, activo);
+
+        double total = 0;
+        String estado = "REGISTRADA";
+
+        while (true) {
+            System.out.println("\n--- AGREGAR PRODUCTO ---");
+
+            System.out.print("ID Variante: ");
+            int idVariante = leerEnteroPositivo();
+
+            ProductoVentaModel producto = varianteProductoController.buscarParaVenta(idVariante);
+
+            if (producto == null) {
+                System.out.println("La variante no existe o el producto está inactivo.");
+                continue;
+            }
+
+            System.out.println("\nProducto encontrado:");
+            System.out.println("Nombre: " + producto.getNombreProducto());
+            System.out.println("Talla: " + producto.getTalla());
+            System.out.println("Color: " + producto.getColor());
+            System.out.println("Precio: S/ " + producto.getPrecio());
+            System.out.println("Stock disponible: " + producto.getStock());
+
+            System.out.print("Cantidad: ");
+            int cantidad = leerEnteroPositivo();
+
+            if (cantidad > producto.getStock()) {
+                System.out.println("Stock insuficiente.");
+                continue;
+            }
+
+            double precioUnitario = producto.getPrecio();
+            double subtotal = Math.round(cantidad * precioUnitario * 100.0) / 100.0;
+
+            total += subtotal;
+
+            System.out.println("Subtotal: S/ " + subtotal);
+            System.out.println("Total acumulado: S/ " + total);
+
+            System.out.print("\n¿Desea agregar otro producto? (S/N): ");
+            String respuesta = leerDeLista("S", "N");
+
+            detalles.add(new DetalleVentaModel(0, 0, idVariante, cantidad, precioUnitario, subtotal));
+
+            if (respuesta.equals("N")) {
+                break;
+            }
+
+        }
+
+        System.out.println("\n===== RESUMEN DE VENTA =====");
+        System.out.println("Cliente: " + idCliente);
+        System.out.println("Total: S/ " + total);
+
+        ventaController.registrar(1, idEmpleado, idCliente, fechaHora, total, estado);
     }
 
     private void registrarDetalleVenta() {
