@@ -70,8 +70,7 @@ public class ClienteDAOImpl implements ClienteDAO {
             System.out.println("Error de conexión: " + error.getMessage());
             return false;
         }
-    }
-
+    };
     // Convierte la fila actual del ResultSet en un ClienteModel
     private ClienteModel armarCliente(ResultSet rs) throws SQLException {
         return new ClienteModel(
