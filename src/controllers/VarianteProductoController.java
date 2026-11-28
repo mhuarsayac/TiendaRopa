@@ -60,4 +60,8 @@ public class VarianteProductoController {
     public ProductoVentaModel buscarParaVenta(int idVariante) {
         return varianteProductoDAO.buscarParaVenta(idVariante);
     }
+
+    public boolean descontarStock(int idVariante, int cantidad) {
+        return varianteProductoDAO.descontarStock(idVariante, cantidad);
+    }
 }
