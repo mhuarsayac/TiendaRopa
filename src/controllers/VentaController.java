@@ -14,30 +14,30 @@ public class VentaController {
     private final ProductoDAO productoDAO = new ProductoDAOImpl();
     private final ClienteDAO clienteDAO = new ClienteDAOImpl();
 
-    public void registrar(int idVenta, String idEmpleado, String idCliente, String fechaHora,
+    public int registrar(String idEmpleado, String idCliente, String fechaHora,
                           double total, String estado) {
         if (!productoDAO.existenProductosDisponibles()) {
             System.out.println("No hay productos disponibles para realizar la venta");
-            return;
-        }
-
-        if (ventaDAO.buscarPorCodigo(idVenta) != null) {
-            System.out.println("Ya existe una venta con ese codigo");
-            return;
+            return -1;
         }
 
         // verifica que exista el cliente en el sistema para poder registrar su venta
         if (clienteDAO.buscarPorCodigo(idCliente) == null) {
             System.out.println("No existe un cliente con ese codigo");
-            return;
+            return -1;
         }
-        
-        VentaModel p = new VentaModel(idVenta, idEmpleado, idCliente, fechaHora, total, estado);
-        if (ventaDAO.insertar(p)) {
-            System.out.println("Venta registrado.");
-        } else {
-            System.out.println("No se pudo registrar la venta.");
+
+        VentaModel p = new VentaModel(0, idEmpleado, idCliente, fechaHora, total, estado);
+        int idVentaGenerado = ventaDAO.insertarYObtenerId(p);
+
+        if (idVentaGenerado != -1) {
+            System.out.println("Venta registrada correctamente.");
+            System.out.println("ID de venta generado: " + idVentaGenerado);
+            return idVentaGenerado;
         }
+
+        System.out.println("No se pudo registrar la venta.");
+        return -1;
     }
 
     public void mostrarTodos() {
