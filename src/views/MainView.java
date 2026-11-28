@@ -58,8 +58,6 @@ public class MainView {
                 } else {
                     ejecutarMenuVendedor(empleado.getIdEmpleado());
                 }
-
-                salir = true;
             }
         }
         scanner.close();
@@ -71,7 +69,7 @@ public class MainView {
         System.out.println("2. Buscar producto");
         System.out.println("3. Registrar venta");
         System.out.println("4. Ver mis ventas");
-        System.out.println("5. Ver mi comisión total");
+        System.out.println("5. Ver mis bonos");
         System.out.println("6. Cerrar sesión");
     }
 
@@ -96,6 +94,11 @@ public class MainView {
                     ventaController.mostrarTodosEmpleado(idEmpleado);
                     break;
                 case 5:
+                    System.out.print("AÑO: ");
+                    int anio = leerEnteroPositivo();
+                    System.out.print("MES: ");
+                    int mes = leerEnteroPositivo();
+                    ventaController.consultarBonos(idEmpleado, anio, mes);
                     break;
                 case 6:
                     sesionActiva = false;
@@ -130,7 +133,8 @@ public class MainView {
         System.out.println("19. Buscar cliente");
         System.out.println("20. Modificar cliente");
         System.out.println("21. Eliminar cliente");
-        System.out.println("22. Cerrar sesión");
+        System.out.println("22. Listar bonos de los vendedores");
+        System.out.println("23. Cerrar sesión");
     }
 
     private void ejecutarMenuAdministrador() {
@@ -209,6 +213,13 @@ public class MainView {
                     eliminarCliente();
                     break;
                 case 22:
+                    System.out.print("AÑO: ");
+                    int anio = leerEnteroPositivo();
+                    System.out.print("MES: ");
+                    int mes = leerEnteroPositivo();
+                    ventaController.consultarBonos(null, anio, mes);
+                    break;
+                case 23:
                     sesionActiva = false;
                     break;
                 default:

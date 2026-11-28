@@ -2,6 +2,7 @@ package controllers;
 
 import dao.VentaDAO;
 import dao.impl.VentaDAOImpl;
+import models.BonoModel;
 import models.VentaModel;
 
 public class VentaController {
@@ -57,9 +58,15 @@ public class VentaController {
         }
     }
 
-    public void mostrarTodosEmpleado(String idEmpleado){
+    public void mostrarTodosEmpleado(String idEmpleado) {
         for (VentaModel c : ventaDAO.listarVentasPorIdEmpleado(idEmpleado)) {
             c.mostrarInformacion();
+        }
+    }
+
+    public void consultarBonos(String idEmpleado, int anio, int mes) {
+        for (BonoModel b : ventaDAO.consultarBonos(idEmpleado, anio, mes)) {
+            b.mostrarInformacion();
         }
     }
 }

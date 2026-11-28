@@ -1,13 +1,11 @@
 package dao.impl;
 
 import dao.VentaDAO;
+import models.BonoModel;
 import models.VentaModel;
 import services.DatabaseConnector;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -154,6 +152,36 @@ public class VentaDAOImpl implements VentaDAO {
             }
         } catch (SQLException e) {
             System.out.print("Error al iniciar sesion: " + e.getMessage());
+        }
+        return lista;
+    }
+
+    @Override
+    public List<BonoModel> consultarBonos(String idEmpleado, int anio, int mes) {
+        List<BonoModel> lista = new ArrayList<>();
+        String sql = "{CALL sp_consultar_bonos(?, ?, ?)}";
+
+        try (Connection cn = DatabaseConnector.getConnection();
+             CallableStatement cs = cn.prepareCall(sql)) {
+
+            cs.setString(1, idEmpleado);
+            cs.setInt(2, anio);
+            cs.setInt(3, mes);
+
+            try (ResultSet rs = cs.executeQuery()) {
+                while (rs.next()) {
+                    lista.add(new BonoModel(
+                            rs.getString("id_empleado"),
+                            rs.getString("empleado"),
+                            rs.getInt("cantidad_ventas"),
+                            rs.getDouble("total_ventas"),
+                            rs.getDouble("bono")
+                    ));
+                }
+            }
+
+        } catch (SQLException e) {
+            System.out.println("Error al consultar bonos: " + e.getMessage());
         }
         return lista;
     }
