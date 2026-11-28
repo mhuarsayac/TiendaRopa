@@ -18,6 +18,7 @@ public class MainView {
     private final NivelClienteController nivelClienteController = new NivelClienteController();
     private final ProductoController productoController = new ProductoController();
     private final LoginController loginController = new LoginController();
+    private final VarianteProductoController varianteProductoController = new VarianteProductoController();
 
     public void ejecutar() {
         System.out.println("==================================");
