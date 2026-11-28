@@ -142,4 +142,31 @@ public class ProductoDAOImpl implements ProductoDAO {
             return false;
         }
     }
+
+    @Override
+    public boolean existenProductosDisponibles() {
+        String sql = """
+                SELECT COUNT(*)
+                FROM producto p
+                INNER JOIN variante_producto vp
+                    ON p.id_producto = vp.id_producto
+                WHERE p.activo = 'S'
+                  AND vp.stock > 0
+                """;
+
+        try (Connection cn = DatabaseConnector.getConnection();
+             PreparedStatement ps = cn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+
+            if (rs.next()) {
+                //obten el resultado de la primera columna y verifica que sea mayor a 0
+                return rs.getInt(1) > 0;
+            }
+
+        } catch (SQLException e) {
+            System.out.println("Error al verificar productos disponibles: " + e.getMessage());
+        }
+
+        return false;
+    }
 }

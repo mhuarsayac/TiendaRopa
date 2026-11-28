@@ -1,17 +1,23 @@
 package controllers;
 
+import dao.ProductoDAO;
 import dao.VentaDAO;
+import dao.impl.ProductoDAOImpl;
 import dao.impl.VentaDAOImpl;
 import models.BonoModel;
 import models.VentaModel;
 
 public class VentaController {
     private final VentaDAO ventaDAO = new VentaDAOImpl();
+    private final ProductoDAO productoDAO = new ProductoDAOImpl();
 
     public void registrar(int idVenta, String idEmpleado, String idCliente, String fechaHora,
                           double total, String estado) {
-        VentaModel p = new VentaModel(idVenta, idEmpleado, idCliente, fechaHora,
-                total, estado);
+        if (!productoDAO.existenProductosDisponibles()) {
+            System.out.println("No hay productos disponibles para realizar la venta");
+            return;
+        }
+        VentaModel p = new VentaModel(idVenta, idEmpleado, idCliente, fechaHora, total, estado);
         if (ventaDAO.insertar(p)) {
             System.out.println("Venta registrado.");
         } else {
