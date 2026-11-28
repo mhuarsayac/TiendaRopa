@@ -485,6 +485,8 @@ public class MainView {
         while (true) {
             System.out.println("\n--- AGREGAR PRODUCTO ---");
 
+            varianteProductoController.mostrarTodos();
+
             System.out.print("ID Variante: ");
             int idVariante = leerEnteroPositivo();
 
@@ -511,17 +513,17 @@ public class MainView {
             }
 
             double precioUnitario = producto.getPrecio();
-            double subtotal = Math.round(cantidad * precioUnitario * 100.0) / 100.0;
+            double subtotal = Math.round(cantidad * precioUnitario * 100.0  ) / 100.0;
 
             total += subtotal;
 
             System.out.println("Subtotal: S/ " + subtotal);
             System.out.println("Total acumulado: S/ " + total);
 
+            detalles.add(new DetalleVentaModel(0, 0, idVariante, cantidad, precioUnitario, subtotal));
+
             System.out.print("\n¿Desea agregar otro producto? (S/N): ");
             String respuesta = leerDeLista("S", "N");
-
-            detalles.add(new DetalleVentaModel(0, 0, idVariante, cantidad, precioUnitario, subtotal));
 
             if (respuesta.equals("N")) {
                 break;
@@ -533,7 +535,38 @@ public class MainView {
         System.out.println("Cliente: " + idCliente);
         System.out.println("Total: S/ " + total);
 
-        ventaController.registrar(1, idEmpleado, idCliente, fechaHora, total, estado);
+        // Registrar venta y obtener el ID generado por MySQL
+        int idVenta = ventaController.registrar(
+                idEmpleado,
+                idCliente,
+                fechaHora,
+                total,
+                estado
+        );
+
+        if (idVenta == -1) {
+            System.out.println("No se pudo registrar la venta.");
+            return;
+        }
+
+        // Ahora que conocemos el ID de la venta,
+        // lo asignamos a cada detalle.
+        for (DetalleVentaModel detalle : detalles) {
+
+            detalle.setIdVenta(idVenta);
+
+            detalleVentaController.registrar(
+                    detalle.getIdDetalle(),
+                    detalle.getIdVenta(),
+                    detalle.getIdVariante(),
+                    detalle.getCantidad(),
+                    detalle.getPrecioUnitario(),
+                    detalle.getSubtotal()
+            );
+        }
+
+        System.out.println("\nVenta registrada correctamente.");
+        System.out.println("Código de venta: " + idVenta);
     }
 
     private void registrarDetalleVenta() {
