@@ -449,8 +449,6 @@ public class MainView {
     }
 
     private void registrarProducto() {
-        System.out.print("\nID Producto: ");
-        int idProducto = leerEnteroPositivo();
         System.out.print("Codigo: ");
         String codigo = leerId();
         System.out.print("Nombre: ");
@@ -465,7 +463,7 @@ public class MainView {
         int idCategoria = leerEnteroPositivo();
         System.out.print("Activo (ACTIVO / INACTIVO): ");
         String activo = leerActivo();
-        productoController.registrar(idProducto, codigo, nombre, descripcion, precio, idGenero, idCategoria, activo);
+        productoController.registrar(0, codigo, nombre, descripcion, precio, idGenero, idCategoria, activo);
     }
 
     private void registrarVenta(String idEmpleado) {
