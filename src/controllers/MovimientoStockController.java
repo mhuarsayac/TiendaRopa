@@ -3,13 +3,22 @@ package controllers;
 import dao.MovimientoStockDAO;
 import dao.impl.MovimientoStockDAOImpl;
 import models.MovimientoStockModel;
+import utils.Validador;
 
 public class MovimientoStockController {
     private final MovimientoStockDAO movimientoStockDAO = new MovimientoStockDAOImpl();
 
     public void registrar(int idMovimiento, int idVariante, int idVenta, String tipo,
                           int cantidad, int stockResultante, String fecha, String observacion) {
-        MovimientoStockModel p = new MovimientoStockModel(idMovimiento, idVariante, idVenta, tipo, cantidad, stockResultante, fecha, observacion);
+        if (!Validador.esEnteroPositivo(idVariante) || !Validador.esTipoMovimientoValido(tipo)
+                || !Validador.esEnteroPositivo(cantidad) || !Validador.esEnteroNoNegativo(stockResultante)
+                || !Validador.noVacio(fecha)) {
+            System.out.println("Datos de movimiento de stock inválidos.");
+            return;
+        }
+        MovimientoStockModel p = new MovimientoStockModel(idMovimiento, idVariante, idVenta,
+                tipo.trim().toUpperCase(), cantidad, stockResultante, fecha.trim(),
+                (observacion == null || observacion.isBlank()) ? null : observacion.trim());
         if (movimientoStockDAO.insertar(p)) {
             System.out.println("Movimiento registrado.");
         } else {
@@ -24,6 +33,10 @@ public class MovimientoStockController {
     }
 
     public void mostrarMovimientoPorCodigo(int idMovimiento) {
+        if (!Validador.esEnteroPositivo(idMovimiento)) {
+            System.out.println("ID de movimiento inválido.");
+            return;
+        }
         MovimientoStockModel movimientoBuscado = movimientoStockDAO.buscarPorCodigo(idMovimiento);
         if (movimientoBuscado != null) {
             movimientoBuscado.mostrarInformacion();
@@ -33,13 +46,18 @@ public class MovimientoStockController {
     }
 
     public void actualizarMovimiento(int idMovimiento, int cantidad, int stockResultante, String fecha, String observacion) {
+        if (!Validador.esEnteroPositivo(idMovimiento) || !Validador.esEnteroPositivo(cantidad)
+                || !Validador.esEnteroNoNegativo(stockResultante) || !Validador.noVacio(fecha)) {
+            System.out.println("Datos de movimiento inválidos.");
+            return;
+        }
         MovimientoStockModel movimientoActualizable = movimientoStockDAO.buscarPorCodigo(idMovimiento);
         if (movimientoActualizable != null) {
             System.out.println("El movimiento fue encontrado");
             movimientoActualizable.setCantidad(cantidad);
             movimientoActualizable.setStockResultante(stockResultante);
-            movimientoActualizable.setFecha(fecha);
-            movimientoActualizable.setObservacion(observacion);
+            movimientoActualizable.setFecha(fecha.trim());
+            movimientoActualizable.setObservacion((observacion == null || observacion.isBlank()) ? null : observacion.trim());
             if (movimientoStockDAO.actualizar(movimientoActualizable)) {
                 System.out.println("El movimiento fue actualizado");
             } else {
@@ -51,6 +69,10 @@ public class MovimientoStockController {
     }
 
     public void eliminarMovimiento(int idMovimiento) {
+        if (!Validador.esEnteroPositivo(idMovimiento)) {
+            System.out.println("ID de movimiento inválido.");
+            return;
+        }
         if (movimientoStockDAO.eliminar(idMovimiento)) {
             System.out.println("Se elimino el movimiento");
         } else {

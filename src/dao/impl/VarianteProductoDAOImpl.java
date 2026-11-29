@@ -15,18 +15,14 @@ import java.util.List;
 public class VarianteProductoDAOImpl implements VarianteProductoDAO {
     @Override
     public boolean insertar(VarianteProductoModel p) {
-        String sql = "INSERT INTO variante_producto (id_variante, id_producto, talla, " +
-                "color, stock) " +
-                "VALUES (?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO variante_producto (id_producto, talla, color, stock) VALUES (?, ?, ?, ?)";
         try (Connection cn = DatabaseConnector.getConnection();
              PreparedStatement ps = cn.prepareStatement(sql)) {
-            ps.setInt(1, p.getIdVariante());
-            ps.setInt(2, p.getIdProducto());
-            ps.setString(3, p.getTalla());
-            ps.setString(4, p.getColor());
-            ps.setInt(5, p.getStock());
-            int filasAfectadas = ps.executeUpdate();
-            return filasAfectadas > 0;
+            ps.setInt(1, p.getIdProducto());
+            ps.setString(2, p.getTalla());
+            ps.setString(3, p.getColor());
+            ps.setInt(4, p.getStock());
+            return ps.executeUpdate() > 0;
         } catch (SQLException e) {
             System.out.println("Error al insertar: " + e.getMessage());
             return false;

@@ -3,12 +3,17 @@ package controllers;
 import dao.NivelClienteDAO;
 import dao.impl.NivelClienteDAOImpl;
 import models.NivelClienteModel;
+import utils.Validador;
 
 public class NivelClienteController {
     private final NivelClienteDAO nivelClienteDAO = new NivelClienteDAOImpl();
 
-    public void registrar(int idNivelCliente, String nombre, double montoMinimoo) {
-        NivelClienteModel p = new NivelClienteModel(idNivelCliente, nombre, montoMinimoo);
+    public void registrar(int idNivelCliente, String nombre, double montoMinimo) {
+        if (!Validador.noVacio(nombre) || !Validador.esNoNegativo(montoMinimo)) {
+            System.out.println("Datos de nivel de cliente inválidos.");
+            return;
+        }
+        NivelClienteModel p = new NivelClienteModel(idNivelCliente, nombre.trim(), montoMinimo);
         if (nivelClienteDAO.insertar(p)) {
             System.out.println("Nivel de cliente registrado.");
         } else {
@@ -23,6 +28,10 @@ public class NivelClienteController {
     }
 
     public void mostrarNivelPorCodigo(int documento) {
+        if (!Validador.esEnteroPositivo(documento)) {
+            System.out.println("ID de nivel inválido.");
+            return;
+        }
         NivelClienteModel nivelBuscado = nivelClienteDAO.buscarPorCodigo(documento);
         if (nivelBuscado != null) {
             nivelBuscado.mostrarInformacion();
@@ -32,10 +41,14 @@ public class NivelClienteController {
     }
 
     public void actualizarNivel(int idNivelCliente, String nombre, double montoMinimo) {
+        if (!Validador.esEnteroPositivo(idNivelCliente) || !Validador.noVacio(nombre) || !Validador.esNoNegativo(montoMinimo)) {
+            System.out.println("Datos de nivel inválidos.");
+            return;
+        }
         NivelClienteModel nivelActualizable = nivelClienteDAO.buscarPorCodigo(idNivelCliente);
         if (nivelActualizable != null) {
             System.out.println("El nivel fue encontrado");
-            nivelActualizable.setNombre(nombre);
+            nivelActualizable.setNombre(nombre.trim());
             nivelActualizable.setMontoMinimo(montoMinimo);
             if (nivelClienteDAO.actualizar(nivelActualizable)) {
                 System.out.println("El nivel fue actualizado");
@@ -43,15 +56,23 @@ public class NivelClienteController {
                 System.out.println("El nivel no fue actualizado");
             }
         } else {
-            System.out.println("No se pudo encontrar la venta");
+            System.out.println("No se pudo encontrar el nivel");
         }
     }
 
-    public void eliminarCliente(int idNivelCliente) {
+    public void eliminarNivel(int idNivelCliente) {
+        if (!Validador.esEnteroPositivo(idNivelCliente)) {
+            System.out.println("ID de nivel inválido.");
+            return;
+        }
         if (nivelClienteDAO.eliminar(idNivelCliente)) {
             System.out.println("Se elimino el nivel");
         } else {
             System.out.println("No se elimino el nivel");
         }
+    }
+
+    public void eliminarCliente(int idNivelCliente) {
+        eliminarNivel(idNivelCliente);
     }
 }

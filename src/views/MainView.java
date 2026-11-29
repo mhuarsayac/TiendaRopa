@@ -23,6 +23,12 @@ public class MainView {
     private final ProductoController productoController = new ProductoController();
     private final LoginController loginController = new LoginController();
     private final VarianteProductoController varianteProductoController = new VarianteProductoController();
+    private final UsuarioController usuarioController = new UsuarioController();
+    private final GeneroController generoController = new GeneroController();
+    private final CategoriaController categoriaController = new CategoriaController();
+    private final PagoController pagoController = new PagoController();
+    private final ReclamoController reclamoController = new ReclamoController();
+    private final MovimientoStockController movimientoStockController = new MovimientoStockController();
 
     public void ejecutar() {
         System.out.println("==================================");
@@ -100,9 +106,9 @@ public class MainView {
                     break;
                 case 5:
                     System.out.print("AÑO: ");
-                    int anio = leerEnteroPositivo();
-                    System.out.print("MES: ");
-                    int mes = leerEnteroPositivo();
+                    int anio = leerAnio();
+                    System.out.print("MES (1-12): ");
+                    int mes = leerMes();
                     ventaController.consultarBonos(idEmpleado, anio, mes);
                     break;
                 case 6:
@@ -117,20 +123,9 @@ public class MainView {
 
     private void mostrarMenuAdministrador() {
         System.out.println("\n===== MENÚ ADMINISTRADOR =====");
-        System.out.println("1. Listar personas");
+        System.out.println("--- PERSONAS, EMPLEADOS Y CLIENTES ---");
+        System.out.println("1. Listar personas (empleados y clientes)");
         System.out.println("2. Registrar empleado");
-        System.out.println("3. Listar productos");
-        System.out.println("4. Registrar producto");
-        System.out.println("5. Buscar producto");
-        System.out.println("6. Modificar producto");
-        System.out.println("7. Eliminar producto");
-        System.out.println("8. Listar ventas");
-        System.out.println("9. Registrar venta");
-        System.out.println("10. Listar ventas de un vendedor");
-        System.out.println("11. Listar detalle de las ventas");
-        System.out.println("12. Registrar un detalle de una venta");
-        System.out.println("13. Listar niveles");
-        System.out.println("14. Registra nivel");
         System.out.println("15. Buscar empleado");
         System.out.println("16. Modificar empleado");
         System.out.println("17. Eliminar empleado");
@@ -138,7 +133,75 @@ public class MainView {
         System.out.println("19. Buscar cliente");
         System.out.println("20. Modificar cliente");
         System.out.println("21. Eliminar cliente");
-        System.out.println("22. Listar bonos de los vendedores");
+        System.out.println("--- PRODUCTOS ---");
+        System.out.println("3. Listar productos");
+        System.out.println("4. Registrar producto");
+        System.out.println("5. Buscar producto");
+        System.out.println("6. Modificar producto");
+        System.out.println("7. Eliminar producto");
+        System.out.println("--- VENTAS Y DETALLE DE VENTAS ---");
+        System.out.println("8. Listar ventas");
+        System.out.println("9. Registrar venta");
+        System.out.println("10. Listar ventas de un vendedor");
+        System.out.println("24. Buscar venta por ID");
+        System.out.println("25. Modificar venta");
+        System.out.println("26. Eliminar venta");
+        System.out.println("11. Listar detalle de las ventas");
+        System.out.println("12. Registrar un detalle de una venta");
+        System.out.println("27. Buscar detalle de venta");
+        System.out.println("28. Modificar detalle de venta");
+        System.out.println("29. Eliminar detalle de venta");
+        System.out.println("--- NIVELES DE CLIENTE ---");
+        System.out.println("13. Listar niveles");
+        System.out.println("14. Registrar nivel");
+        System.out.println("30. Buscar nivel");
+        System.out.println("31. Modificar nivel");
+        System.out.println("32. Eliminar nivel");
+        System.out.println("--- USUARIOS ---");
+        System.out.println("33. Listar usuarios");
+        System.out.println("34. Registrar usuario");
+        System.out.println("35. Buscar usuario");
+        System.out.println("36. Modificar usuario");
+        System.out.println("37. Eliminar usuario");
+        System.out.println("--- GÉNEROS ---");
+        System.out.println("38. Listar géneros");
+        System.out.println("39. Registrar género");
+        System.out.println("40. Buscar género");
+        System.out.println("41. Modificar género");
+        System.out.println("42. Eliminar género");
+        System.out.println("--- CATEGORÍAS ---");
+        System.out.println("43. Listar categorías");
+        System.out.println("44. Registrar categoría");
+        System.out.println("45. Buscar categoría");
+        System.out.println("46. Modificar categoría");
+        System.out.println("47. Eliminar categoría");
+        System.out.println("--- VARIANTES DE PRODUCTO ---");
+        System.out.println("48. Listar variantes de producto");
+        System.out.println("49. Registrar variante de producto");
+        System.out.println("50. Buscar variante de producto");
+        System.out.println("51. Modificar variante de producto");
+        System.out.println("52. Eliminar variante de producto");
+        System.out.println("--- PAGOS ---");
+        System.out.println("53. Listar pagos");
+        System.out.println("54. Registrar pago");
+        System.out.println("55. Buscar pago");
+        System.out.println("56. Modificar pago");
+        System.out.println("57. Eliminar pago");
+        System.out.println("--- RECLAMOS ---");
+        System.out.println("58. Listar reclamos");
+        System.out.println("59. Registrar reclamo");
+        System.out.println("60. Buscar reclamo");
+        System.out.println("61. Modificar reclamo");
+        System.out.println("62. Eliminar reclamo");
+        System.out.println("--- MOVIMIENTOS DE STOCK (KARDEX) ---");
+        System.out.println("63. Listar movimientos de stock");
+        System.out.println("64. Registrar movimiento de stock");
+        System.out.println("65. Buscar movimiento de stock");
+        System.out.println("66. Modificar movimiento de stock");
+        System.out.println("67. Eliminar movimiento de stock");
+        System.out.println("--- REPORTES (STORED PROCEDURES) ---");
+        System.out.println("22. Listar bonos de los vendedores (SP)");
+        System.out.println("68. Reporte de desempeño e inventario de productos (SP)");
         System.out.println("23. Cerrar sesión");
     }
 
@@ -169,8 +232,10 @@ public class MainView {
                     buscarProducto();
                     break;
                 case 6:
+                    modificarProducto();
                     break;
                 case 7:
+                    eliminarProducto();
                     break;
                 case 8:
                     ventaController.mostrarTodos();
@@ -180,8 +245,8 @@ public class MainView {
                     break;
                 case 10:
                     empleadoController.mostrarTodos();
-                    System.out.print("\nID Empleado a buscar sus ventas: ");
-                    String idEmpleadoBuscarVentas = leerTextoNoVacio();
+                    System.out.print("\nID Empleado a buscar sus ventas (EMP-0001): ");
+                    String idEmpleadoBuscarVentas = leerIdEmpleado();
                     ventaController.mostrarTodosEmpleado(idEmpleadoBuscarVentas);
                     break;
                 case 11:
@@ -219,13 +284,148 @@ public class MainView {
                     break;
                 case 22:
                     System.out.print("AÑO: ");
-                    int anio = leerEnteroPositivo();
-                    System.out.print("MES: ");
-                    int mes = leerEnteroPositivo();
+                    int anio = leerAnio();
+                    System.out.print("MES (1-12): ");
+                    int mes = leerMes();
                     ventaController.consultarBonos(null, anio, mes);
                     break;
                 case 23:
                     sesionActiva = false;
+                    break;
+                case 24:
+                    buscarVenta();
+                    break;
+                case 25:
+                    modificarVenta();
+                    break;
+                case 26:
+                    eliminarVenta();
+                    break;
+                case 27:
+                    buscarDetalleVenta();
+                    break;
+                case 28:
+                    modificarDetalleVenta();
+                    break;
+                case 29:
+                    eliminarDetalleVenta();
+                    break;
+                case 30:
+                    buscarNivel();
+                    break;
+                case 31:
+                    modificarNivel();
+                    break;
+                case 32:
+                    eliminarNivel();
+                    break;
+                case 33:
+                    usuarioController.mostrarTodos();
+                    break;
+                case 34:
+                    registrarUsuario();
+                    break;
+                case 35:
+                    buscarUsuario();
+                    break;
+                case 36:
+                    modificarUsuario();
+                    break;
+                case 37:
+                    eliminarUsuario();
+                    break;
+                case 38:
+                    generoController.mostrarTodos();
+                    break;
+                case 39:
+                    registrarGenero();
+                    break;
+                case 40:
+                    buscarGenero();
+                    break;
+                case 41:
+                    modificarGenero();
+                    break;
+                case 42:
+                    eliminarGenero();
+                    break;
+                case 43:
+                    categoriaController.mostrarTodos();
+                    break;
+                case 44:
+                    registrarCategoria();
+                    break;
+                case 45:
+                    buscarCategoria();
+                    break;
+                case 46:
+                    modificarCategoria();
+                    break;
+                case 47:
+                    eliminarCategoria();
+                    break;
+                case 48:
+                    varianteProductoController.mostrarTodos();
+                    break;
+                case 49:
+                    registrarVarianteProducto();
+                    break;
+                case 50:
+                    buscarVarianteProducto();
+                    break;
+                case 51:
+                    modificarVarianteProducto();
+                    break;
+                case 52:
+                    eliminarVarianteProducto();
+                    break;
+                case 53:
+                    pagoController.mostrarTodos();
+                    break;
+                case 54:
+                    registrarPago();
+                    break;
+                case 55:
+                    buscarPago();
+                    break;
+                case 56:
+                    modificarPago();
+                    break;
+                case 57:
+                    eliminarPago();
+                    break;
+                case 58:
+                    reclamoController.mostrarTodos();
+                    break;
+                case 59:
+                    registrarReclamo();
+                    break;
+                case 60:
+                    buscarReclamo();
+                    break;
+                case 61:
+                    modificarReclamo();
+                    break;
+                case 62:
+                    eliminarReclamo();
+                    break;
+                case 63:
+                    movimientoStockController.mostrarTodos();
+                    break;
+                case 64:
+                    registrarMovimientoStock();
+                    break;
+                case 65:
+                    buscarMovimientoStock();
+                    break;
+                case 66:
+                    modificarMovimientoStock();
+                    break;
+                case 67:
+                    eliminarMovimientoStock();
+                    break;
+                case 68:
+                    consultarReporteDesempenoProductos();
                     break;
                 default:
                     System.out.println("Opción no válida.");
@@ -234,16 +434,20 @@ public class MainView {
         System.out.println("Sesión cerrada.");
     }
 
+    // =====================================================================
+    //                      EMPLEADO
+    // =====================================================================
     private void registrarEmpleado() {
         System.out.println("--- REGISTRAR EMPLEADO ---");
-        System.out.print("idPersona: ");
-        String idPersona = leerId();
-        System.out.print("DNI: ");
+        System.out.print("idPersona (ej. PER-0009): ");
+        String idPersona = leerIdPersona();
+        System.out.print("DNI (8 dígitos): ");
         String dni = leerDni();
         System.out.print("Primer nombre: ");
         String primerNombre = leerSoloLetras();
-        System.out.print("Segundo nombre: ");
+        System.out.print("Segundo nombre (opcional): ");
         String segundoNombre = leerSoloLetrasOpcional();
+        if (segundoNombre.isBlank()) segundoNombre = null;
         System.out.print("Apellido paterno: ");
         String apellidoPaterno = leerSoloLetras();
         System.out.print("Apellido materno: ");
@@ -252,15 +456,15 @@ public class MainView {
         String direccion = leerTextoNoVacio();
         System.out.print("Distrito: ");
         String distrito = leerSoloLetras();
-        System.out.print("Código postal: ");
+        System.out.print("Código postal (5 dígitos): ");
         String codigoPostal = leerCodigoPostal();
-        System.out.print("Teléfono: ");
+        System.out.print("Teléfono (9 dígitos, empieza con 9): ");
         String telefono = leerTelefono();
         System.out.print("Correo: ");
         String correo = leerCorreo();
 
-        System.out.print("idEmpleado: ");
-        String idEmpleado = leerId();
+        System.out.print("idEmpleado (ej. EMP-0006): ");
+        String idEmpleado = leerIdEmpleado();
         System.out.print("idUsuario: ");
         int idUsuario = leerEnteroPositivo();
         System.out.print("Tipo (ADMINISTRADOR / VENDEDOR): ");
@@ -271,14 +475,21 @@ public class MainView {
         double bono = leerDecimal();
         System.out.print("Fecha de contratación (AAAA-MM-DD): ");
         LocalDate fechaContratacion = leerFecha();
-        System.out.print("Fecha de despedida (AAAA-MM-DD, vacío si no aplica): ");
-        String textoDespedida = leerFechaDespedida(fechaContratacion);
-        LocalDate fechaDespedida = textoDespedida.isBlank() ? null : LocalDate.parse(textoDespedida);
         System.out.print("Estado (ACTIVO / SUSPENDIDO / DESPEDIDO): ");
         String estado = leerDeLista("ACTIVO", "SUSPENDIDO", "DESPEDIDO");
-        System.out.print("Motivo (vacío si no aplica): ");
-        String textoMotivo = leerTextoOpcional();
-        String motivo = textoMotivo.isBlank() ? null : textoMotivo;
+
+        LocalDate fechaDespedida = null;
+        String motivo = null;
+
+        if (estado.equals("SUSPENDIDO")) {
+            System.out.print("Motivo de suspensión (obligatorio): ");
+            motivo = leerTextoNoVacio();
+        } else if (estado.equals("DESPEDIDO")) {
+            System.out.print("Fecha de despedida (AAAA-MM-DD, >= " + fechaContratacion + "): ");
+            fechaDespedida = leerFechaDespedidaObligatoria(fechaContratacion);
+            System.out.print("Motivo de despido (obligatorio): ");
+            motivo = leerTextoNoVacio();
+        }
 
         empleadoController.registrar(
                 idPersona, dni, primerNombre, segundoNombre,
@@ -290,21 +501,22 @@ public class MainView {
     }
 
     private void buscarEmpleado() {
-        System.out.print("\nIngrese el ID del empleado a buscar: ");
-        String idEmpleado = leerId();
+        System.out.print("\nIngrese el ID del empleado a buscar (ej. EMP-0001): ");
+        String idEmpleado = leerIdEmpleado();
         empleadoController.mostrarPorId(idEmpleado);
     }
 
     private void modificarEmpleado() {
         System.out.println("--- MODIFICAR EMPLEADO ---");
-        System.out.print("idPersona: ");
-        String idPersona = leerId();
-        System.out.print("DNI: ");
+        System.out.print("idPersona (ej. PER-0001): ");
+        String idPersona = leerIdPersona();
+        System.out.print("DNI (8 dígitos): ");
         String dni = leerDni();
         System.out.print("Primer nombre: ");
         String primerNombre = leerSoloLetras();
-        System.out.print("Segundo nombre: ");
+        System.out.print("Segundo nombre (opcional): ");
         String segundoNombre = leerSoloLetrasOpcional();
+        if (segundoNombre.isBlank()) segundoNombre = null;
         System.out.print("Apellido paterno: ");
         String apellidoPaterno = leerSoloLetras();
         System.out.print("Apellido materno: ");
@@ -313,15 +525,15 @@ public class MainView {
         String direccion = leerTextoNoVacio();
         System.out.print("Distrito: ");
         String distrito = leerSoloLetras();
-        System.out.print("Código postal: ");
+        System.out.print("Código postal (5 dígitos): ");
         String codigoPostal = leerCodigoPostal();
-        System.out.print("Teléfono: ");
+        System.out.print("Teléfono (9 dígitos, empieza con 9): ");
         String telefono = leerTelefono();
         System.out.print("Correo: ");
         String correo = leerCorreo();
 
-        System.out.print("idEmpleado: ");
-        String idEmpleado = leerId();
+        System.out.print("idEmpleado (ej. EMP-0001): ");
+        String idEmpleado = leerIdEmpleado();
         System.out.print("idUsuario: ");
         int idUsuario = leerEnteroPositivo();
         System.out.print("Tipo (ADMINISTRADOR / VENDEDOR): ");
@@ -332,14 +544,21 @@ public class MainView {
         double bono = leerDecimal();
         System.out.print("Fecha de contratación (AAAA-MM-DD): ");
         LocalDate fechaContratacion = leerFecha();
-        System.out.print("Fecha de despedida (AAAA-MM-DD, vacío si no aplica): ");
-        String textoDespedida = leerFechaDespedida(fechaContratacion);
-        LocalDate fechaDespedida = textoDespedida.isBlank() ? null : LocalDate.parse(textoDespedida);
         System.out.print("Estado (ACTIVO / SUSPENDIDO / DESPEDIDO): ");
         String estado = leerDeLista("ACTIVO", "SUSPENDIDO", "DESPEDIDO");
-        System.out.print("Motivo (vacío si no aplica): ");
-        String textoMotivo = leerTextoOpcional();
-        String motivo = textoMotivo.isBlank() ? null : textoMotivo;
+
+        LocalDate fechaDespedida = null;
+        String motivo = null;
+
+        if (estado.equals("SUSPENDIDO")) {
+            System.out.print("Motivo de suspensión (obligatorio): ");
+            motivo = leerTextoNoVacio();
+        } else if (estado.equals("DESPEDIDO")) {
+            System.out.print("Fecha de despedida (AAAA-MM-DD, >= " + fechaContratacion + "): ");
+            fechaDespedida = leerFechaDespedidaObligatoria(fechaContratacion);
+            System.out.print("Motivo de despido (obligatorio): ");
+            motivo = leerTextoNoVacio();
+        }
 
         empleadoController.actualizar(
                 idPersona, dni, primerNombre, segundoNombre,
@@ -351,21 +570,25 @@ public class MainView {
     }
 
     private void eliminarEmpleado() {
-        System.out.print("\nIngrese el ID del empleado a eliminar: ");
-        String idEmpleado = leerId();
+        System.out.print("\nIngrese el ID del empleado a eliminar (ej. EMP-0001): ");
+        String idEmpleado = leerIdEmpleado();
         empleadoController.eliminar(idEmpleado);
     }
 
+    // =====================================================================
+    //                      CLIENTE
+    // =====================================================================
     private void registrarCliente() {
         System.out.println("--- REGISTRAR CLIENTE ---");
-        System.out.print("idPersona: ");
-        String idPersona = leerId();
-        System.out.print("DNI: ");
+        System.out.print("idPersona (ej. PER-0009): ");
+        String idPersona = leerIdPersona();
+        System.out.print("DNI (8 dígitos): ");
         String dni = leerDni();
         System.out.print("Primer nombre: ");
         String primerNombre = leerSoloLetras();
-        System.out.print("Segundo nombre: ");
+        System.out.print("Segundo nombre (opcional): ");
         String segundoNombre = leerSoloLetrasOpcional();
+        if (segundoNombre.isBlank()) segundoNombre = null;
         System.out.print("Apellido paterno: ");
         String apellidoPaterno = leerSoloLetras();
         System.out.print("Apellido materno: ");
@@ -374,18 +597,18 @@ public class MainView {
         String direccion = leerTextoNoVacio();
         System.out.print("Distrito: ");
         String distrito = leerSoloLetras();
-        System.out.print("Código postal: ");
+        System.out.print("Código postal (5 dígitos): ");
         String codigoPostal = leerCodigoPostal();
-        System.out.print("Teléfono: ");
+        System.out.print("Teléfono (9 dígitos, empieza con 9): ");
         String telefono = leerTelefono();
         System.out.print("Correo: ");
         String correo = leerCorreo();
 
-        System.out.print("idCliente: ");
-        String idCliente = leerId();
-        System.out.print("idNivelCliente: ");
-        String idNivelCliente = leerId();
-        System.out.print("Fecha de registro (AAAA-MM-DD): ");
+        System.out.print("idCliente (ej. CLI-0004): ");
+        String idCliente = leerIdCliente();
+        System.out.print("idNivelCliente (entero positivo): ");
+        String idNivelCliente = String.valueOf(leerEnteroPositivo());
+        System.out.print("Fecha de registro (AAAA-MM-DD, no futura): ");
         LocalDate fechaRegistro = leerFechaNoFutura();
 
         clienteController.registrar(
@@ -397,21 +620,22 @@ public class MainView {
     }
 
     private void buscarCliente() {
-        System.out.print("\nIngrese el ID del cliente a buscar: ");
-        String idCliente = leerId();
+        System.out.print("\nIngrese el ID del cliente a buscar (ej. CLI-0001): ");
+        String idCliente = leerIdCliente();
         clienteController.mostrarPorId(idCliente);
     }
 
     private void modificarCliente() {
         System.out.println("--- MODIFICAR CLIENTE ---");
-        System.out.print("idPersona: ");
-        String idPersona = leerId();
-        System.out.print("DNI: ");
+        System.out.print("idPersona (ej. PER-0006): ");
+        String idPersona = leerIdPersona();
+        System.out.print("DNI (8 dígitos): ");
         String dni = leerDni();
         System.out.print("Primer nombre: ");
         String primerNombre = leerSoloLetras();
-        System.out.print("Segundo nombre: ");
+        System.out.print("Segundo nombre (opcional): ");
         String segundoNombre = leerSoloLetrasOpcional();
+        if (segundoNombre.isBlank()) segundoNombre = null;
         System.out.print("Apellido paterno: ");
         String apellidoPaterno = leerSoloLetras();
         System.out.print("Apellido materno: ");
@@ -420,18 +644,18 @@ public class MainView {
         String direccion = leerTextoNoVacio();
         System.out.print("Distrito: ");
         String distrito = leerSoloLetras();
-        System.out.print("Código postal: ");
+        System.out.print("Código postal (5 dígitos): ");
         String codigoPostal = leerCodigoPostal();
-        System.out.print("Teléfono: ");
+        System.out.print("Teléfono (9 dígitos, empieza con 9): ");
         String telefono = leerTelefono();
         System.out.print("Correo: ");
         String correo = leerCorreo();
 
-        System.out.print("idCliente: ");
-        String idCliente = leerId();
-        System.out.print("idNivelCliente: ");
-        String idNivelCliente = leerId();
-        System.out.print("Fecha de registro (AAAA-MM-DD): ");
+        System.out.print("idCliente (ej. CLI-0001): ");
+        String idCliente = leerIdCliente();
+        System.out.print("idNivelCliente (entero positivo): ");
+        String idNivelCliente = String.valueOf(leerEnteroPositivo());
+        System.out.print("Fecha de registro (AAAA-MM-DD, no futura): ");
         LocalDate fechaRegistro = leerFechaNoFutura();
 
         clienteController.actualizar(
@@ -443,13 +667,17 @@ public class MainView {
     }
 
     private void eliminarCliente() {
-        System.out.print("\nIngrese el ID del cliente a eliminar: ");
-        String idCliente = leerId();
+        System.out.print("\nIngrese el ID del cliente a eliminar (ej. CLI-0001): ");
+        String idCliente = leerIdCliente();
         clienteController.eliminar(idCliente);
     }
 
+    // =====================================================================
+    //                      PRODUCTO
+    // =====================================================================
     private void registrarProducto() {
-        System.out.print("Codigo: ");
+        System.out.println("--- REGISTRAR PRODUCTO ---");
+        System.out.print("Codigo (ej. POL-003): ");
         String codigo = leerId();
         System.out.print("Nombre: ");
         String nombre = leerTextoNoVacio();
@@ -459,20 +687,50 @@ public class MainView {
         double precio = leerDecimalPositivo();
         System.out.print("ID Genero: ");
         int idGenero = leerEnteroPositivo();
-        System.out.print("\nID Categoria: ");
+        System.out.print("ID Categoria (1=Polo, 2=Jean, 3=Hoodie, 4=Buzo): ");
         int idCategoria = leerEnteroPositivo();
-        System.out.print("Activo (ACTIVO / INACTIVO): ");
+        System.out.print("Activo (ACTIVO / INACTIVO o S / N): ");
         String activo = leerActivo();
         productoController.registrar(0, codigo, nombre, descripcion, precio, idGenero, idCategoria, activo);
     }
 
+    private void buscarProducto() {
+        System.out.print("\nIngrese el ID del producto a buscar: ");
+        int idProductoBuscado = leerEnteroPositivo();
+        productoController.mostrarProductoPorId(idProductoBuscado);
+    }
+
+    private void modificarProducto() {
+        System.out.println("--- MODIFICAR PRODUCTO ---");
+        System.out.print("ID Producto a modificar: ");
+        int idProducto = leerEnteroPositivo();
+        System.out.print("Nuevo nombre: ");
+        String nombre = leerTextoNoVacio();
+        System.out.print("Nueva descripción: ");
+        String descripcion = leerTextoNoVacio();
+        System.out.print("Nuevo precio: ");
+        double precio = leerDecimalPositivo();
+        System.out.print("Activo (ACTIVO / INACTIVO o S / N): ");
+        String activo = leerActivo();
+        productoController.actualizarProducto(idProducto, nombre, descripcion, precio, activo);
+    }
+
+    private void eliminarProducto() {
+        System.out.print("\nIngrese el ID del producto a eliminar: ");
+        int idProducto = leerEnteroPositivo();
+        productoController.eliminarProducto(idProducto);
+    }
+
+    // =====================================================================
+    //                      VENTA Y DETALLE_VENTA
+    // =====================================================================
     private void registrarVenta(String idEmpleado) {
         List<DetalleVentaModel> detalles = new ArrayList<>();
 
         System.out.println("\n===== REGISTRAR VENTA =====");
 
-        System.out.print("idCliente: ");
-        String idCliente = leerTextoNoVacio();
+        System.out.print("idCliente (ej. CLI-0001): ");
+        String idCliente = leerIdCliente();
 
         System.out.print("Fecha (AAAA-MM-DD, no futura): ");
         String fechaHora = leerFechaNoFutura().toString();
@@ -526,14 +784,12 @@ public class MainView {
             if (respuesta.equals("N")) {
                 break;
             }
-
         }
 
         System.out.println("\n===== RESUMEN DE VENTA =====");
         System.out.println("Cliente: " + idCliente);
         System.out.println("Total: S/ " + total);
 
-        // Registrar venta y obtener el ID generado por MySQL
         int idVenta = ventaController.registrarVentaConDetalles(
                 idEmpleado,
                 idCliente,
@@ -552,9 +808,31 @@ public class MainView {
         System.out.println("Código de venta: " + idVenta);
     }
 
+    private void buscarVenta() {
+        System.out.print("\nIngrese el ID de la venta a buscar: ");
+        int idVenta = leerEnteroPositivo();
+        ventaController.mostrarVentaPorCodigo(idVenta);
+    }
+
+    private void modificarVenta() {
+        System.out.println("--- MODIFICAR VENTA ---");
+        System.out.print("ID Venta: ");
+        int idVenta = leerEnteroPositivo();
+        System.out.print("Nuevo total: ");
+        double total = leerDecimal();
+        System.out.print("Nuevo estado (REGISTRADA / ANULADA): ");
+        String estado = leerEstado();
+        ventaController.actualizarVenta(idVenta, total, estado);
+    }
+
+    private void eliminarVenta() {
+        System.out.print("\nIngrese el ID de la venta a eliminar: ");
+        int idVenta = leerEnteroPositivo();
+        ventaController.eliminarVenta(idVenta);
+    }
+
     private void registrarDetalleVenta() {
-        System.out.print("\nidDetalle: ");
-        int idDetalle = leerEnteroPositivo();
+        System.out.println("--- REGISTRAR DETALLE DE VENTA ---");
         System.out.print("idVenta: ");
         int idVenta = leerEnteroPositivo();
         System.out.print("idVariante: ");
@@ -565,23 +843,391 @@ public class MainView {
         double precioUnitario = leerDecimalPositivo();
         double subtotal = Math.round(cantidad * precioUnitario * 100.0) / 100.0;
         System.out.println("Subtotal calculado: " + subtotal);
-        detalleVentaController.registrar(idDetalle, idVenta, idVariante, cantidad, precioUnitario, subtotal);
+        detalleVentaController.registrar(0, idVenta, idVariante, cantidad, precioUnitario, subtotal);
     }
 
+    private void buscarDetalleVenta() {
+        System.out.print("\nIngrese el ID del detalle de venta a buscar: ");
+        int idDetalle = leerEnteroPositivo();
+        detalleVentaController.mostrarDetallePorCodigo(idDetalle);
+    }
+
+    private void modificarDetalleVenta() {
+        System.out.println("--- MODIFICAR DETALLE DE VENTA ---");
+        System.out.print("ID Detalle: ");
+        int idDetalle = leerEnteroPositivo();
+        System.out.print("Nueva cantidad: ");
+        int cantidad = leerEnteroPositivo();
+        System.out.print("Nuevo precio unitario: ");
+        double precioUnitario = leerDecimalPositivo();
+        double subtotal = Math.round(cantidad * precioUnitario * 100.0) / 100.0;
+        System.out.println("Subtotal calculado: " + subtotal);
+        detalleVentaController.actualizarDetalle(idDetalle, cantidad, precioUnitario, subtotal);
+    }
+
+    private void eliminarDetalleVenta() {
+        System.out.print("\nIngrese el ID del detalle de venta a eliminar: ");
+        int idDetalle = leerEnteroPositivo();
+        detalleVentaController.eliminarDetalle(idDetalle);
+    }
+
+    // =====================================================================
+    //                      NIVEL_CLIENTE
+    // =====================================================================
     private void registrarNivel() {
-        System.out.print("\nidNivel: ");
-        int idNivel = leerEnteroPositivo();
+        System.out.println("--- REGISTRAR NIVEL DE CLIENTE ---");
         System.out.print("Nombre: ");
         String nombre = leerTextoNoVacio();
         System.out.print("Monto minimo: ");
         double montoMinimo = leerDecimal();
-        nivelClienteController.registrar(idNivel, nombre, montoMinimo);
+        nivelClienteController.registrar(0, nombre, montoMinimo);
     }
 
-    private void buscarProducto() {
-        System.out.print("\nIngrese el ID del producto a buscar: ");
-        int idProductoBuscado = leerEnteroPositivo();
-        productoController.mostrarProductoPorId(idProductoBuscado);
+    private void buscarNivel() {
+        System.out.print("\nIngrese el ID del nivel a buscar: ");
+        int idNivel = leerEnteroPositivo();
+        nivelClienteController.mostrarNivelPorCodigo(idNivel);
+    }
+
+    private void modificarNivel() {
+        System.out.println("--- MODIFICAR NIVEL DE CLIENTE ---");
+        System.out.print("ID Nivel: ");
+        int idNivel = leerEnteroPositivo();
+        System.out.print("Nuevo nombre: ");
+        String nombre = leerTextoNoVacio();
+        System.out.print("Nuevo monto mínimo: ");
+        double montoMinimo = leerDecimal();
+        nivelClienteController.actualizarNivel(idNivel, nombre, montoMinimo);
+    }
+
+    private void eliminarNivel() {
+        System.out.print("\nIngrese el ID del nivel a eliminar: ");
+        int idNivel = leerEnteroPositivo();
+        nivelClienteController.eliminarNivel(idNivel);
+    }
+
+    // =====================================================================
+    //                      USUARIO
+    // =====================================================================
+    private void registrarUsuario() {
+        System.out.println("--- REGISTRAR USUARIO ---");
+        System.out.print("Nombre de usuario: ");
+        String usuario = leerId();
+        System.out.print("Contraseña: ");
+        String contrasena = leerTextoNoVacio();
+        System.out.print("Activo (ACTIVO / INACTIVO o S / N): ");
+        String activo = leerActivo();
+        usuarioController.registrar(0, usuario, contrasena, activo);
+    }
+
+    private void buscarUsuario() {
+        System.out.print("\nIngrese el ID del usuario a buscar: ");
+        int idUsuario = leerEnteroPositivo();
+        usuarioController.mostrarUsuarioPorCodigo(idUsuario);
+    }
+
+    private void modificarUsuario() {
+        System.out.println("--- MODIFICAR USUARIO ---");
+        System.out.print("ID Usuario: ");
+        int idUsuario = leerEnteroPositivo();
+        System.out.print("Nuevo nombre de usuario: ");
+        String usuario = leerId();
+        System.out.print("Nueva contraseña: ");
+        String contrasena = leerTextoNoVacio();
+        System.out.print("Activo (ACTIVO / INACTIVO o S / N): ");
+        String activo = leerActivo();
+        usuarioController.actualizarUsuario(idUsuario, usuario, contrasena, activo);
+    }
+
+    private void eliminarUsuario() {
+        System.out.print("\nIngrese el ID del usuario a eliminar: ");
+        int idUsuario = leerEnteroPositivo();
+        usuarioController.eliminarUsuario(idUsuario);
+    }
+
+    // =====================================================================
+    //                      GENERO
+    // =====================================================================
+    private void registrarGenero() {
+        System.out.println("--- REGISTRAR GÉNERO ---");
+        System.out.print("Nombre del género: ");
+        String nombre = leerSoloLetras();
+        generoController.registrar(0, nombre);
+    }
+
+    private void buscarGenero() {
+        System.out.print("\nIngrese el ID del género a buscar: ");
+        int idGenero = leerEnteroPositivo();
+        generoController.mostrarGeneroPorCodigo(idGenero);
+    }
+
+    private void modificarGenero() {
+        System.out.println("--- MODIFICAR GÉNERO ---");
+        System.out.print("ID Género: ");
+        int idGenero = leerEnteroPositivo();
+        System.out.print("Nuevo nombre: ");
+        String nombre = leerSoloLetras();
+        generoController.actualizarGenero(idGenero, nombre);
+    }
+
+    private void eliminarGenero() {
+        System.out.print("\nIngrese el ID del género a eliminar: ");
+        int idGenero = leerEnteroPositivo();
+        generoController.eliminarGenero(idGenero);
+    }
+
+    // =====================================================================
+    //                      CATEGORIA
+    // =====================================================================
+    private void registrarCategoria() {
+        System.out.println("--- REGISTRAR CATEGORÍA ---");
+        System.out.print("Nombre de la categoría: ");
+        String nombre = leerSoloLetras();
+        categoriaController.registrar(0, nombre);
+    }
+
+    private void buscarCategoria() {
+        System.out.print("\nIngrese el ID de la categoría a buscar: ");
+        int idCategoria = leerEnteroPositivo();
+        categoriaController.mostrarCategoriaPorCodigo(idCategoria);
+    }
+
+    private void modificarCategoria() {
+        System.out.println("--- MODIFICAR CATEGORÍA ---");
+        System.out.print("ID Categoría: ");
+        int idCategoria = leerEnteroPositivo();
+        System.out.print("Nuevo nombre: ");
+        String nombre = leerSoloLetras();
+        categoriaController.actualizarCategoria(idCategoria, nombre);
+    }
+
+    private void eliminarCategoria() {
+        System.out.print("\nIngrese el ID de la categoría a eliminar: ");
+        int idCategoria = leerEnteroPositivo();
+        categoriaController.eliminarCategoria(idCategoria);
+    }
+
+    // =====================================================================
+    //                      VARIANTE_PRODUCTO
+    // =====================================================================
+    private void registrarVarianteProducto() {
+        System.out.println("--- REGISTRAR VARIANTE DE PRODUCTO ---");
+        System.out.print("ID Producto: ");
+        int idProducto = leerEnteroPositivo();
+        System.out.print("Talla (XS, S, M, L, XL, XXL o 20..49): ");
+        String talla = leerTalla();
+        System.out.print("Color: ");
+        String color = leerSoloLetras();
+        System.out.print("Stock: ");
+        int stock = leerEntero();
+        varianteProductoController.registrar(0, idProducto, talla, color, stock);
+    }
+
+    private void buscarVarianteProducto() {
+        System.out.print("\nIngrese el ID de la variante a buscar: ");
+        int idVariante = leerEnteroPositivo();
+        varianteProductoController.mostrarVariantePorCodigo(idVariante);
+    }
+
+    private void modificarVarianteProducto() {
+        System.out.println("--- MODIFICAR VARIANTE DE PRODUCTO ---");
+        System.out.print("ID Variante: ");
+        int idVariante = leerEnteroPositivo();
+        System.out.print("Nueva talla (XS, S, M, L, XL, XXL o 20..49): ");
+        String talla = leerTalla();
+        System.out.print("Nuevo color: ");
+        String color = leerSoloLetras();
+        System.out.print("Nuevo stock: ");
+        int stock = leerEntero();
+        varianteProductoController.actualizarVariante(idVariante, talla, color, stock);
+    }
+
+    private void eliminarVarianteProducto() {
+        System.out.print("\nIngrese el ID de la variante a eliminar: ");
+        int idVariante = leerEnteroPositivo();
+        varianteProductoController.eliminarVariante(idVariante);
+    }
+
+    // =====================================================================
+    //                      PAGO
+    // =====================================================================
+    private void registrarPago() {
+        System.out.println("--- REGISTRAR PAGO ---");
+        System.out.print("ID Venta: ");
+        int idVenta = leerEnteroPositivo();
+        System.out.print("Método de pago (EFECTIVO / TARJETA / YAPE / PLIN / TRANSFERENCIA): ");
+        String metodoPago = leerDeLista(Validador.METODOS_PAGO);
+        System.out.print("Monto: ");
+        double monto = leerDecimalPositivo();
+        System.out.print("Fecha de pago (AAAA-MM-DD, no futura): ");
+        String fechaPago = leerFechaNoFutura().toString();
+        pagoController.registrar(0, idVenta, metodoPago, monto, fechaPago);
+    }
+
+    private void buscarPago() {
+        System.out.print("\nIngrese el ID del pago a buscar: ");
+        int idPago = leerEnteroPositivo();
+        pagoController.mostrarPagoPorCodigo(idPago);
+    }
+
+    private void modificarPago() {
+        System.out.println("--- MODIFICAR PAGO ---");
+        System.out.print("ID Pago: ");
+        int idPago = leerEnteroPositivo();
+        System.out.print("Nuevo método de pago (EFECTIVO / TARJETA / YAPE / PLIN / TRANSFERENCIA): ");
+        String metodoPago = leerDeLista(Validador.METODOS_PAGO);
+        System.out.print("Nuevo monto: ");
+        double monto = leerDecimalPositivo();
+        System.out.print("Nueva fecha de pago (AAAA-MM-DD, no futura): ");
+        String fechaPago = leerFechaNoFutura().toString();
+        pagoController.actualizarPago(idPago, metodoPago, monto, fechaPago);
+    }
+
+    private void eliminarPago() {
+        System.out.print("\nIngrese el ID del pago a eliminar: ");
+        int idPago = leerEnteroPositivo();
+        pagoController.eliminarPago(idPago);
+    }
+
+    // =====================================================================
+    //                      RECLAMO
+    // =====================================================================
+    private void registrarReclamo() {
+        System.out.println("--- REGISTRAR RECLAMO ---");
+        System.out.print("ID Cliente (ej. CLI-0001): ");
+        String idCliente = leerIdCliente();
+        System.out.print("ID Venta (0 si no aplica): ");
+        int idVenta = leerEntero();
+        System.out.print("ID Empleado que registra (ej. EMP-0002): ");
+        String idEmpleadoRegistro = leerIdEmpleado();
+        System.out.print("Tipo (PRODUCTO_DEFECTUOSO / TALLA_INCORRECTA / ATENCION / COBRO / OTRO): ");
+        String tipo = leerDeLista(Validador.TIPOS_RECLAMO);
+        System.out.print("Descripción: ");
+        String descripcion = leerTextoNoVacio();
+        System.out.print("Fecha de registro (AAAA-MM-DD, no futura): ");
+        String fechaRegistro = leerFechaNoFutura().toString();
+        System.out.print("Estado (PENDIENTE / EN_PROCESO / RESUELTO / RECHAZADO): ");
+        String estado = leerDeLista(Validador.ESTADOS_RECLAMO);
+
+        String idEmpleadoResolucion = null;
+        String respuesta = null;
+        String fechaResolucion = null;
+
+        if (estado.equals("RESUELTO") || estado.equals("RECHAZADO")) {
+            System.out.print("ID Empleado que resolvió (ej. EMP-0001): ");
+            idEmpleadoResolucion = leerIdEmpleado();
+            System.out.print("Respuesta de resolución (obligatoria): ");
+            respuesta = leerTextoNoVacio();
+            System.out.print("Fecha de resolución (AAAA-MM-DD): ");
+            fechaResolucion = leerFechaNoFutura().toString();
+        }
+
+        reclamoController.registrar(0, idCliente, idVenta, idEmpleadoRegistro,
+                idEmpleadoResolucion, tipo, descripcion, fechaRegistro, estado, respuesta, fechaResolucion);
+    }
+
+    private void buscarReclamo() {
+        System.out.print("\nIngrese el ID del reclamo a buscar: ");
+        int idReclamo = leerEnteroPositivo();
+        reclamoController.mostrarReclamoPorCodigo(idReclamo);
+    }
+
+    private void modificarReclamo() {
+        System.out.println("--- MODIFICAR RECLAMO ---");
+        System.out.print("ID Reclamo: ");
+        int idReclamo = leerEnteroPositivo();
+        System.out.print("Nuevo tipo (PRODUCTO_DEFECTUOSO / TALLA_INCORRECTA / ATENCION / COBRO / OTRO): ");
+        String tipo = leerDeLista(Validador.TIPOS_RECLAMO);
+        System.out.print("Nueva descripción: ");
+        String descripcion = leerTextoNoVacio();
+        System.out.print("Estado (PENDIENTE / EN_PROCESO / RESUELTO / RECHAZADO): ");
+        String estado = leerDeLista(Validador.ESTADOS_RECLAMO);
+
+        String idEmpleadoResolucion = null;
+        String respuesta = null;
+        String fechaResolucion = null;
+
+        if (estado.equals("RESUELTO") || estado.equals("RECHAZADO")) {
+            System.out.print("ID Empleado que resolvió (ej. EMP-0001): ");
+            idEmpleadoResolucion = leerIdEmpleado();
+            System.out.print("Respuesta de resolución (obligatoria): ");
+            respuesta = leerTextoNoVacio();
+            System.out.print("Fecha de resolución (AAAA-MM-DD): ");
+            fechaResolucion = leerFechaNoFutura().toString();
+        }
+
+        reclamoController.actualizarReclamoCompleto(idReclamo, tipo, descripcion, estado,
+                idEmpleadoResolucion, respuesta, fechaResolucion);
+    }
+
+    private void eliminarReclamo() {
+        System.out.print("\nIngrese el ID del reclamo a eliminar: ");
+        int idReclamo = leerEnteroPositivo();
+        reclamoController.eliminarReclamo(idReclamo);
+    }
+
+    // =====================================================================
+    //                      MOVIMIENTO_STOCK
+    // =====================================================================
+    private void registrarMovimientoStock() {
+        System.out.println("--- REGISTRAR MOVIMIENTO DE STOCK ---");
+        System.out.print("ID Variante: ");
+        int idVariante = leerEnteroPositivo();
+        System.out.print("ID Venta (0 si no aplica): ");
+        int idVenta = leerEntero();
+        System.out.print("Tipo (INGRESO / SALIDA_VENTA / ENTRADA_ANULACION / AJUSTE): ");
+        String tipo = leerDeLista(Validador.TIPOS_MOVIMIENTO);
+        System.out.print("Cantidad: ");
+        int cantidad = leerEnteroPositivo();
+        System.out.print("Stock resultante: ");
+        int stockResultante = leerEntero();
+        System.out.print("Fecha (AAAA-MM-DD, no futura): ");
+        String fecha = leerFechaNoFutura().toString();
+        System.out.print("Observación (opcional): ");
+        String observacion = leerTextoOpcional();
+        if (observacion.isBlank()) observacion = null;
+
+        movimientoStockController.registrar(0, idVariante, idVenta, tipo, cantidad, stockResultante, fecha, observacion);
+    }
+
+    private void buscarMovimientoStock() {
+        System.out.print("\nIngrese el ID del movimiento a buscar: ");
+        int idMovimiento = leerEnteroPositivo();
+        movimientoStockController.mostrarMovimientoPorCodigo(idMovimiento);
+    }
+
+    private void modificarMovimientoStock() {
+        System.out.println("--- MODIFICAR MOVIMIENTO DE STOCK ---");
+        System.out.print("ID Movimiento: ");
+        int idMovimiento = leerEnteroPositivo();
+        System.out.print("Nueva cantidad: ");
+        int cantidad = leerEnteroPositivo();
+        System.out.print("Nuevo stock resultante: ");
+        int stockResultante = leerEntero();
+        System.out.print("Nueva fecha (AAAA-MM-DD, no futura): ");
+        String fecha = leerFechaNoFutura().toString();
+        System.out.print("Nueva observación (opcional): ");
+        String observacion = leerTextoOpcional();
+        if (observacion.isBlank()) observacion = null;
+
+        movimientoStockController.actualizarMovimiento(idMovimiento, cantidad, stockResultante, fecha, observacion);
+    }
+
+    private void eliminarMovimientoStock() {
+        System.out.print("\nIngrese el ID del movimiento a eliminar: ");
+        int idMovimiento = leerEnteroPositivo();
+        movimientoStockController.eliminarMovimiento(idMovimiento);
+    }
+
+    // =====================================================================
+    //                      STORED PROCEDURE: REPORTE DESEMPEÑO
+    // =====================================================================
+    private void consultarReporteDesempenoProductos() {
+        System.out.println("\n--- REPORTE DE DESEMPEÑO E INVENTARIO DE PRODUCTOS (SP) ---");
+        categoriaController.mostrarTodos();
+        System.out.print("Ingrese ID Categoría a filtrar (0 para todas las categorías): ");
+        int idCategoria = leerEntero();
+        productoController.consultarReporteDesempeno(idCategoria == 0 ? null : idCategoria);
     }
 
     // =====================================================================
@@ -622,13 +1268,60 @@ public class MainView {
         }
     }
 
-
-    //Identificadores: letras y números, sin espacios (ej. E1, C2, P10).
+    //Identificadores: letras, números y guiones, sin espacios (ej. POL-001, admin).
     private static String leerId() {
         while (true) {
             String texto = scanner.nextLine().trim();
-            if (texto.matches("[A-Za-z0-9]+")) return texto;
-            System.out.print("  [!] Solo letras y números, sin espacios. Intente de nuevo: ");
+            if (texto.matches("[A-Za-z0-9_-]+")) return texto;
+            System.out.print("  [!] Solo letras, números o guiones, sin espacios. Intente de nuevo: ");
+        }
+    }
+
+    private static String leerIdPersona() {
+        while (true) {
+            String texto = scanner.nextLine().trim().toUpperCase();
+            if (Validador.esIdPersona(texto)) return texto;
+            System.out.print("  [!] Formato inválido. Use PER-0001 (4 dígitos): ");
+        }
+    }
+
+    private static String leerIdEmpleado() {
+        while (true) {
+            String texto = scanner.nextLine().trim().toUpperCase();
+            if (Validador.esIdEmpleado(texto)) return texto;
+            System.out.print("  [!] Formato inválido. Use EMP-0001 (4 dígitos): ");
+        }
+    }
+
+    private static String leerIdCliente() {
+        while (true) {
+            String texto = scanner.nextLine().trim().toUpperCase();
+            if (Validador.esIdCliente(texto)) return texto;
+            System.out.print("  [!] Formato inválido. Use CLI-0001 (4 dígitos): ");
+        }
+    }
+
+    private static String leerTalla() {
+        while (true) {
+            String texto = scanner.nextLine().trim().toUpperCase();
+            if (Validador.esTallaValida(texto)) return texto;
+            System.out.print("  [!] Talla inválida. Use XS, S, M, L, XL, XXL o un número entre 20 y 49: ");
+        }
+    }
+
+    private static int leerAnio() {
+        while (true) {
+            int anio = leerEnteroPositivo();
+            if (Validador.esAnioValido(anio)) return anio;
+            System.out.print("  [!] Ingrese un año válido (2000 - 2100): ");
+        }
+    }
+
+    private static int leerMes() {
+        while (true) {
+            int mes = leerEnteroPositivo();
+            if (Validador.esMesValido(mes)) return mes;
+            System.out.print("  [!] Ingrese un mes válido (1 - 12): ");
         }
     }
 
@@ -704,9 +1397,10 @@ public class MainView {
         }
     }
 
-    //ACTIVO o INACTIVO (usuario, producto, venta).
+    //ACTIVO o INACTIVO (usuario, producto). Devuelve S o N normalizado para la BD.
     private static String leerActivo() {
-        return leerDeLista(Validador.ESTADOS_ACTIVO);
+        String opcion = leerDeLista(Validador.ESTADOS_ACTIVO);
+        return Validador.normalizarActivoDB(opcion);
     }
 
     //REGISTRADA o ANULADA (venta).
@@ -723,11 +1417,11 @@ public class MainView {
         }
     }
 
-    //Fecha de despedida: vacía, o válida y no anterior a la contratación.
-    private static String leerFechaDespedida(LocalDate contratacion) {
+    //Fecha de despedida obligatoria: válida y no anterior a la contratación.
+    private static LocalDate leerFechaDespedidaObligatoria(LocalDate contratacion) {
         while (true) {
-            String texto = leerFechaOpcional();
-            if (texto.isEmpty() || !LocalDate.parse(texto).isBefore(contratacion)) return texto;
+            LocalDate fecha = leerFecha();
+            if (!fecha.isBefore(contratacion)) return fecha;
             System.out.print("  [!] No puede ser anterior a la contratación (" + contratacion + "). Intente de nuevo: ");
         }
     }
@@ -740,25 +1434,6 @@ public class MainView {
                 return LocalDate.parse(texto);
             } catch (DateTimeParseException e) {
                 System.out.print("  [!] Fecha inválida. Use AAAA-MM-DD (ej: 2026-11-25). Intente de nuevo: ");
-            }
-        }
-    }
-
-    //Igual que leerFecha pero devuelve el texto validado.
-    private static String leerFechaTexto() {
-        return leerFecha().toString();
-    }
-
-
-    //Fecha opcional: devuelve "" si se deja vacío, o una fecha válida.
-    private static String leerFechaOpcional() {
-        while (true) {
-            String texto = scanner.nextLine().trim();
-            if (texto.isEmpty()) return "";
-            try {
-                return LocalDate.parse(texto).toString();
-            } catch (DateTimeParseException e) {
-                System.out.print("  [!] Fecha inválida. Use AAAA-MM-DD o deje vacío. Intente de nuevo: ");
             }
         }
     }

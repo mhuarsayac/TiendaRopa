@@ -4,12 +4,15 @@ import dao.ProductoDAO;
 import models.CrearProducto;
 import models.NivelClienteModel;
 import models.ProductoModel;
+import models.ReporteDesempenoProductoModel;
 import services.DatabaseConnector;
 
+import java.sql.CallableStatement;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -17,7 +20,7 @@ public class ProductoDAOImpl implements ProductoDAO {
     @Override
     public boolean insertar(ProductoModel p) {
         String sql = "INSERT INTO producto (codigo, nombre, descripcion, precio, id_genero, id_categoria, activo) " +
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+                "VALUES (?, ?, ?, ?, ?, ?, ?)";
         try (Connection cn = DatabaseConnector.getConnection();
              PreparedStatement ps = cn.prepareStatement(sql)) {
 
@@ -101,14 +104,15 @@ public class ProductoDAOImpl implements ProductoDAO {
 
     @Override
     public boolean actualizar(ProductoModel c) {
-        String sql = "UPDATE producto SET nombre = ?, descripcion = ?, precio = ? WHERE id_producto = ?";
+        String sql = "UPDATE producto SET nombre = ?, descripcion = ?, precio = ?, activo = ? WHERE id_producto = ?";
         try (Connection cn = DatabaseConnector.getConnection();
              PreparedStatement ps = cn.prepareStatement(sql)) {
 
             ps.setString(1, c.getNombre());
             ps.setString(2, c.getDescripcion());
             ps.setDouble(3, c.getPrecio());
-            ps.setInt(4, c.getIdProducto());
+            ps.setString(4, c.getActivo());
+            ps.setInt(5, c.getIdProducto());
 
             int filasAfectadas = ps.executeUpdate();
             return filasAfectadas > 0;
@@ -159,5 +163,44 @@ public class ProductoDAOImpl implements ProductoDAO {
         }
 
         return false;
+    }
+
+    @Override
+    public List<ReporteDesempenoProductoModel> consultarReporteDesempeno(Integer idCategoria) {
+        List<ReporteDesempenoProductoModel> lista = new ArrayList<>();
+        String sql = "{CALL sp_reporte_desempeno_productos(?)}";
+
+        try (Connection cn = DatabaseConnector.getConnection();
+             CallableStatement cs = cn.prepareCall(sql)) {
+
+            if (idCategoria == null || idCategoria <= 0) {
+                cs.setNull(1, Types.INTEGER);
+            } else {
+                cs.setInt(1, idCategoria);
+            }
+
+            try (ResultSet rs = cs.executeQuery()) {
+                while (rs.next()) {
+                    lista.add(new ReporteDesempenoProductoModel(
+                            rs.getInt("id_producto"),
+                            rs.getString("codigo"),
+                            rs.getString("producto"),
+                            rs.getString("categoria"),
+                            rs.getString("genero"),
+                            rs.getDouble("precio_lista"),
+                            rs.getInt("total_variantes"),
+                            rs.getInt("stock_total"),
+                            rs.getInt("unidades_vendidas"),
+                            rs.getDouble("ingresos_generados"),
+                            rs.getString("estado_inventario"),
+                            rs.getString("clasificacion_ventas"),
+                            rs.getString("participacion_ingresos")
+                    ));
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println("Error al consultar reporte de desempeño de productos: " + e.getMessage());
+        }
+        return lista;
     }
 }

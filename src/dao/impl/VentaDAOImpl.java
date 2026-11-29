@@ -14,7 +14,7 @@ public class VentaDAOImpl implements VentaDAO {
     @Override
     public boolean insertar(VentaModel p) {
         String sql = "INSERT INTO venta (id_empleado, id_cliente, fecha_hora, total, estado) " +
-                "VALUES (?, ?, ?, ?, ?, ?)";
+                "VALUES (?, ?, ?, ?, ?)";
 
         try (Connection cn = DatabaseConnector.getConnection();
              PreparedStatement ps = cn.prepareStatement(sql)) {

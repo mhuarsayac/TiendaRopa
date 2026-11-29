@@ -16,26 +16,22 @@ public class MovimientoStockDAOImpl implements MovimientoStockDAO {
 
     @Override
     public boolean insertar(MovimientoStockModel p) {
-        try {
-            String sql = "INSERT INTO movimiento_stock (id_movimiento, id_variante, " +
-                    "id_venta, tipo, cantidad, stock_resultante, fecha_hora, observacion) " +
-                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
-            Connection cn = DatabaseConnector.getConnection();
-            PreparedStatement ps = cn.prepareStatement(sql);
-            ps.setInt(1, p.getIdMovimiento());
-            ps.setInt(2, p.getIdVariante());
-            ps.setInt(3, p.getIdVenta());
-            ps.setString(4, p.getTipo());
-            ps.setInt(5, p.getCantidad());
-            ps.setInt(6, p.getStockResultante());
-            ps.setString(7, p.getFecha());
-            ps.setString(8, p.getObservacion());
-            int filasAfectadas = ps.executeUpdate();
-            if (filasAfectadas > 0) {
-                return true;
+        String sql = "INSERT INTO movimiento_stock (id_variante, id_venta, tipo, cantidad, stock_resultante, fecha_hora, observacion) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?)";
+        try (Connection cn = DatabaseConnector.getConnection();
+             PreparedStatement ps = cn.prepareStatement(sql)) {
+            ps.setInt(1, p.getIdVariante());
+            if (p.getIdVenta() <= 0) {
+                ps.setNull(2, java.sql.Types.INTEGER);
             } else {
-                return false;
+                ps.setInt(2, p.getIdVenta());
             }
+            ps.setString(3, p.getTipo());
+            ps.setInt(4, p.getCantidad());
+            ps.setInt(5, p.getStockResultante());
+            ps.setString(6, p.getFecha());
+            ps.setString(7, p.getObservacion());
+            return ps.executeUpdate() > 0;
         } catch (SQLException e) {
             System.out.println("Error al insertar: " + e.getMessage());
             return false;
@@ -45,11 +41,10 @@ public class MovimientoStockDAOImpl implements MovimientoStockDAO {
     @Override
     public List<MovimientoStockModel> listarTodos() {
         List<MovimientoStockModel> lista = new ArrayList<>();
-        try {
-            String sql = "SELECT * FROM movimiento_stock";
-            Connection cn = DatabaseConnector.getConnection();
-            PreparedStatement ps = cn.prepareStatement(sql);
-            ResultSet rs = ps.executeQuery();
+        String sql = "SELECT * FROM movimiento_stock";
+        try (Connection cn = DatabaseConnector.getConnection();
+             PreparedStatement ps = cn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 lista.add(new MovimientoStockModel(
                         rs.getInt("id_movimiento"),
@@ -70,25 +65,24 @@ public class MovimientoStockDAOImpl implements MovimientoStockDAO {
 
     @Override
     public MovimientoStockModel buscarPorCodigo(Integer codigo) {
-        try {
-            String sql = "SELECT * FROM movimiento_stock WHERE id_movimiento = ?";
-            Connection cn = DatabaseConnector.getConnection();
-            PreparedStatement ps = cn.prepareStatement(sql);
+        String sql = "SELECT * FROM movimiento_stock WHERE id_movimiento = ?";
+        try (Connection cn = DatabaseConnector.getConnection();
+             PreparedStatement ps = cn.prepareStatement(sql)) {
             ps.setInt(1, codigo);
-            ResultSet rs = ps.executeQuery();
-            if (rs.next()) {
-                return new MovimientoStockModel(
-                        rs.getInt("id_movimiento"),
-                        rs.getInt("id_variante"),
-                        rs.getInt("id_venta"),
-                        rs.getString("tipo"),
-                        rs.getInt("cantidad"),
-                        rs.getInt("stock_resultante"),
-                        rs.getString("fecha_hora"),
-                        rs.getString("observacion")
-                );
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return new MovimientoStockModel(
+                            rs.getInt("id_movimiento"),
+                            rs.getInt("id_variante"),
+                            rs.getInt("id_venta"),
+                            rs.getString("tipo"),
+                            rs.getInt("cantidad"),
+                            rs.getInt("stock_resultante"),
+                            rs.getString("fecha_hora"),
+                            rs.getString("observacion")
+                    );
+                }
             }
-
         } catch (SQLException e) {
             System.out.println("Error al buscar: " + e.getMessage());
         }
@@ -97,21 +91,16 @@ public class MovimientoStockDAOImpl implements MovimientoStockDAO {
 
     @Override
     public boolean actualizar(MovimientoStockModel c) {
-        try {
-            String sql = "UPDATE movimiento_stock SET cantidad = ?, stock_resultante = ?, fecha_hora = ?, " +
-                    "observacion = ? WHERE id_movimiento = ?";
-            Connection cn = DatabaseConnector.getConnection();
-            PreparedStatement ps = cn.prepareStatement(sql);
+        String sql = "UPDATE movimiento_stock SET cantidad = ?, stock_resultante = ?, fecha_hora = ?, " +
+                "observacion = ? WHERE id_movimiento = ?";
+        try (Connection cn = DatabaseConnector.getConnection();
+             PreparedStatement ps = cn.prepareStatement(sql)) {
             ps.setInt(1, c.getCantidad());
             ps.setInt(2, c.getStockResultante());
             ps.setString(3, c.getFecha());
-            ps.setInt(4, c.getIdMovimiento());
-            int filasAfectadas = ps.executeUpdate();
-            if (filasAfectadas > 0) {
-                return true;
-            } else {
-                return false;
-            }
+            ps.setString(4, c.getObservacion());
+            ps.setInt(5, c.getIdMovimiento());
+            return ps.executeUpdate() > 0;
         } catch (SQLException e) {
             System.out.println("Error al actualizar: " + e.getMessage());
             return false;
@@ -120,17 +109,11 @@ public class MovimientoStockDAOImpl implements MovimientoStockDAO {
 
     @Override
     public boolean eliminar(Integer codigo) {
-        try {
-            String sql = "DELETE FROM movimiento_stock WHERE id_movimiento = ?";
-            Connection cn = DatabaseConnector.getConnection();
-            PreparedStatement ps = cn.prepareStatement(sql);
+        String sql = "DELETE FROM movimiento_stock WHERE id_movimiento = ?";
+        try (Connection cn = DatabaseConnector.getConnection();
+             PreparedStatement ps = cn.prepareStatement(sql)) {
             ps.setInt(1, codigo);
-            int filasAfectadas = ps.executeUpdate();
-            if (filasAfectadas > 0) {
-                return true;
-            } else {
-                return false;
-            }
+            return ps.executeUpdate() > 0;
         } catch (SQLException e) {
             System.out.println("Error al eliminar: " + e.getMessage());
             return false;
