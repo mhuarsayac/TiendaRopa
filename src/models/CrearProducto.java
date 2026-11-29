@@ -3,7 +3,7 @@ package models;
 public class CrearProducto {
     public static ProductoModel crear(int idProducto, String codigo, String nombre, String descripcion,
                                       double precio, int idGenero, int idCategoria, String activo) {
-        if (idCategoria == -1) {
+        if (idCategoria <= 0) {
             return null;
         }
         switch (idCategoria) {
@@ -14,9 +14,8 @@ public class CrearProducto {
             case 3:
                 return new ProductoHoodieModel(idProducto, codigo, nombre, descripcion, precio, idGenero, idCategoria, activo);
             case 4:
-                return new ProductoBuzoModel(idProducto, codigo, nombre, descripcion, precio, idGenero, idCategoria, activo);
             default:
-                return null;
+                return new ProductoBuzoModel(idProducto, codigo, nombre, descripcion, precio, idGenero, idCategoria, activo);
         }
     }
 }

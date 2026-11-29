@@ -3,12 +3,18 @@ package controllers;
 import dao.UsuarioDAO;
 import dao.impl.UsuarioDAOImpl;
 import models.UsuarioModel;
+import utils.Validador;
 
 public class UsuarioController {
     private final UsuarioDAO usuarioDAO = new UsuarioDAOImpl();
 
     public void registrar(int idUsuario, String usuario, String contrasena, String activo) {
-        UsuarioModel p = new UsuarioModel(idUsuario, usuario, contrasena, activo);
+        if (!Validador.noVacio(usuario) || !Validador.noVacio(contrasena) || !Validador.esEstadoActivoValido(activo)) {
+            System.out.println("Datos de usuario inválidos.");
+            return;
+        }
+        String activoDB = Validador.normalizarActivoDB(activo);
+        UsuarioModel p = new UsuarioModel(idUsuario, usuario.trim(), contrasena.trim(), activoDB);
         if (usuarioDAO.insertar(p)) {
             System.out.println("Usuario registrado.");
         } else {
@@ -23,6 +29,10 @@ public class UsuarioController {
     }
 
     public void mostrarUsuarioPorCodigo(int idUsuario) {
+        if (!Validador.esEnteroPositivo(idUsuario)) {
+            System.out.println("ID de usuario inválido.");
+            return;
+        }
         UsuarioModel usuarioBuscado = usuarioDAO.buscarPorCodigo(idUsuario);
         if (usuarioBuscado != null) {
             usuarioBuscado.mostrarInformacion();
@@ -32,12 +42,16 @@ public class UsuarioController {
     }
 
     public void actualizarUsuario(int idUsuario, String usuario, String contrasena, String activo) {
+        if (!Validador.esEnteroPositivo(idUsuario) || !Validador.noVacio(usuario) || !Validador.noVacio(contrasena) || !Validador.esEstadoActivoValido(activo)) {
+            System.out.println("Datos de usuario inválidos.");
+            return;
+        }
         UsuarioModel usuarioActualizable = usuarioDAO.buscarPorCodigo(idUsuario);
         if (usuarioActualizable != null) {
             System.out.println("El usuario fue encontrado");
-            usuarioActualizable.setUsuario(usuario);
-            usuarioActualizable.setContrasena(contrasena);
-            usuarioActualizable.setActivo(activo);
+            usuarioActualizable.setUsuario(usuario.trim());
+            usuarioActualizable.setContrasena(contrasena.trim());
+            usuarioActualizable.setActivo(Validador.normalizarActivoDB(activo));
             if (usuarioDAO.actualizar(usuarioActualizable)) {
                 System.out.println("El usuario fue actualizado");
             } else {
@@ -49,6 +63,10 @@ public class UsuarioController {
     }
 
     public void eliminarUsuario(int idUsuario) {
+        if (!Validador.esEnteroPositivo(idUsuario)) {
+            System.out.println("ID de usuario inválido.");
+            return;
+        }
         if (usuarioDAO.eliminar(idUsuario)) {
             System.out.println("Se elimino el usuario");
         } else {

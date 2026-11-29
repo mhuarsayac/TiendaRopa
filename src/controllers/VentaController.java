@@ -6,6 +6,7 @@ import models.BonoModel;
 import models.DetalleVentaModel;
 import models.VentaModel;
 import services.DatabaseConnector;
+import utils.Validador;
 
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -20,6 +21,12 @@ public class VentaController {
 
     public int registrar(String idEmpleado, String idCliente, String fechaHora,
                          double total, String estado) {
+        if (!Validador.esIdEmpleado(idEmpleado) || !Validador.esIdCliente(idCliente)
+                || !Validador.noVacio(fechaHora) || !Validador.esPositivo(total)
+                || !Validador.estaEn(estado, Validador.ESTADOS)) {
+            System.out.println("Datos de venta inválidos.");
+            return -1;
+        }
         if (!productoDAO.existenProductosDisponibles()) {
             System.out.println("No hay productos disponibles para realizar la venta");
             return -1;
@@ -31,7 +38,7 @@ public class VentaController {
             return -1;
         }
 
-        VentaModel p = new VentaModel(0, idEmpleado, idCliente, fechaHora, total, estado);
+        VentaModel p = new VentaModel(0, idEmpleado, idCliente, fechaHora, total, estado.trim().toUpperCase());
         int idVentaGenerado = ventaDAO.insertarYObtenerId(p);
 
         if (idVentaGenerado != -1) {
@@ -51,6 +58,10 @@ public class VentaController {
     }
 
     public void mostrarVentaPorCodigo(int documento) {
+        if (!Validador.esEnteroPositivo(documento)) {
+            System.out.println("ID de venta inválido.");
+            return;
+        }
         VentaModel ventaBuscado = ventaDAO.buscarPorCodigo(documento);
         if (ventaBuscado != null) {
             ventaBuscado.mostrarInformacion();
@@ -60,11 +71,16 @@ public class VentaController {
     }
 
     public void actualizarVenta(int idVenta, double total, String estado) {
+        if (!Validador.esEnteroPositivo(idVenta) || !Validador.esNoNegativo(total)
+                || !Validador.estaEn(estado, Validador.ESTADOS)) {
+            System.out.println("Datos de venta inválidos.");
+            return;
+        }
         VentaModel ventaActualizable = ventaDAO.buscarPorCodigo(idVenta);
         if (ventaActualizable != null) {
             System.out.println("La venta fue encontrado");
             ventaActualizable.setTotal(total);
-            ventaActualizable.setEstado(estado);
+            ventaActualizable.setEstado(estado.trim().toUpperCase());
             if (ventaDAO.actualizar(ventaActualizable)) {
                 System.out.println("La venta fue actualizado");
             } else {
@@ -75,7 +91,11 @@ public class VentaController {
         }
     }
 
-    public void eliminarCliente(int idVenta) {
+    public void eliminarVenta(int idVenta) {
+        if (!Validador.esEnteroPositivo(idVenta)) {
+            System.out.println("ID de venta inválido.");
+            return;
+        }
         if (ventaDAO.eliminar(idVenta)) {
             System.out.println("Se elimino la venta");
         } else {
@@ -83,13 +103,26 @@ public class VentaController {
         }
     }
 
+    public void eliminarCliente(int idVenta) {
+        eliminarVenta(idVenta);
+    }
+
     public void mostrarTodosEmpleado(String idEmpleado) {
+        if (!Validador.esIdEmpleado(idEmpleado)) {
+            System.out.println("ID de empleado inválido (formato EMP-0001).");
+            return;
+        }
         for (VentaModel c : ventaDAO.listarVentasPorIdEmpleado(idEmpleado)) {
             c.mostrarInformacion();
         }
     }
 
     public void consultarBonos(String idEmpleado, int anio, int mes) {
+        if ((idEmpleado != null && !Validador.esIdEmpleado(idEmpleado))
+                || !Validador.esAnioValido(anio) || !Validador.esMesValido(mes)) {
+            System.out.println("Parámetros inválidos para consultar bonos (verifique año y mes 1-12).");
+            return;
+        }
         for (BonoModel b : ventaDAO.consultarBonos(idEmpleado, anio, mes)) {
             b.mostrarInformacion();
         }
@@ -97,6 +130,12 @@ public class VentaController {
 
     public int registrarVentaConDetalles(String idEmpleado, String idCliente, String fechaHora,
                                          double total, String estado, List<DetalleVentaModel> detalles) {
+        if (!Validador.esIdEmpleado(idEmpleado) || !Validador.esIdCliente(idCliente)
+                || !Validador.noVacio(fechaHora) || !Validador.esPositivo(total)
+                || !Validador.estaEn(estado, Validador.ESTADOS) || detalles == null || detalles.isEmpty()) {
+            System.out.println("Datos de venta inválidos.");
+            return -1;
+        }
 
         if (clienteDAO.buscarPorCodigo(idCliente) == null) {
             System.out.println("No existe un cliente con ese codigo");
