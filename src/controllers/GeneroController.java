@@ -5,6 +5,9 @@ import dao.impl.GeneroDAOImpl;
 import models.GeneroModel;
 import utils.Validador;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class GeneroController {
     private final GeneroDAO generoDAO = new GeneroDAOImpl();
 
@@ -19,6 +22,12 @@ public class GeneroController {
         } else {
             System.out.println("No se pudo registrar el genero.");
         }
+    }
+
+    /** Para la interfaz gráfica (listas desplegables). */
+    public List<GeneroModel> listar() {
+        List<GeneroModel> lista = generoDAO.listarTodos();
+        return lista == null ? new ArrayList<>() : lista;
     }
 
     public void mostrarTodos() {

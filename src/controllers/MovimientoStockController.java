@@ -5,6 +5,10 @@ import dao.impl.MovimientoStockDAOImpl;
 import models.MovimientoStockModel;
 import utils.Validador;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
 public class MovimientoStockController {
     private final MovimientoStockDAO movimientoStockDAO = new MovimientoStockDAOImpl();
 
@@ -78,5 +82,18 @@ public class MovimientoStockController {
         } else {
             System.out.println("No se elimino el movimiento");
         }
+    }
+
+    /** Kardex de una variante (más reciente primero) para la UI. */
+    public List<MovimientoStockModel> listarPorVariante(int idVariante) {
+        List<MovimientoStockModel> lista = new ArrayList<>();
+        List<MovimientoStockModel> todos = movimientoStockDAO.listarTodos();
+        if (todos != null) {
+            for (MovimientoStockModel m : todos) {
+                if (m.getIdVariante() == idVariante) lista.add(m);
+            }
+        }
+        lista.sort(Comparator.comparingInt(MovimientoStockModel::getIdMovimiento).reversed());
+        return lista;
     }
 }

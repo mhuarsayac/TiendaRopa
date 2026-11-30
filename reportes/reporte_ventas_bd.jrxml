@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- REPORTE 1: datos leídos directamente de MySQL (la consulta SQL va dentro del reporte y usa una Connection). -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+              name="reporte_ventas_bd" pageWidth="595" pageHeight="842" columnWidth="535"
+              leftMargin="30" rightMargin="30" topMargin="30" bottomMargin="30"
+              whenNoDataType="AllSectionsNoDetail">
+
+    <style name="Base" isDefault="true" fontName="DejaVu Sans" fontSize="8" pdfFontName="DejaVu Sans" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
+
+    <parameter name="FECHA_DESDE" class="java.lang.String"/>
+    <parameter name="FECHA_HASTA" class="java.lang.String"/>
+    <parameter name="ID_EMPLEADO" class="java.lang.String"/>
+    <parameter name="ALCANCE" class="java.lang.String"/>
+
+    <queryString>
+        <![CDATA[SELECT v.id_venta, v.fecha_hora, e.id_empleado,
+       CONCAT(pe.primer_nombre, ' ', pe.apellido_paterno) AS vendedor,
+       CONCAT(pc.primer_nombre, ' ', pc.apellido_paterno) AS cliente,
+       COALESCE(pg.metodo_pago, '-') AS metodo_pago,
+       v.total, v.estado
+FROM venta v
+INNER JOIN empleado e ON v.id_empleado = e.id_empleado
+INNER JOIN persona pe ON e.id_persona = pe.id_persona
+INNER JOIN cliente c ON v.id_cliente = c.id_cliente
+INNER JOIN persona pc ON c.id_persona = pc.id_persona
+LEFT JOIN pago pg ON pg.id_venta = v.id_venta
+WHERE DATE(v.fecha_hora) BETWEEN $P{FECHA_DESDE} AND $P{FECHA_HASTA}
+  AND v.id_empleado LIKE $P{ID_EMPLEADO}
+ORDER BY e.id_empleado, v.fecha_hora]]>
+    </queryString>
+
+    <field name="id_venta" class="java.lang.Integer"/>
+    <field name="fecha_hora" class="java.sql.Timestamp"/>
+    <field name="id_empleado" class="java.lang.String"/>
+    <field name="vendedor" class="java.lang.String"/>
+    <field name="cliente" class="java.lang.String"/>
+    <field name="metodo_pago" class="java.lang.String"/>
+    <field name="total" class="java.lang.Double"/>
+    <field name="estado" class="java.lang.String"/>
+
+    <variable name="MontoRegistrado" class="java.lang.Double" resetType="Group" resetGroup="Vendedor" calculation="Sum">
+        <variableExpression><![CDATA["REGISTRADA".equals($F{estado}) ? $F{total} : 0.0]]></variableExpression>
+    </variable>
+    <variable name="CantRegistradas" class="java.lang.Integer" resetType="Group" resetGroup="Vendedor" calculation="Sum">
+        <variableExpression><![CDATA["REGISTRADA".equals($F{estado}) ? 1 : 0]]></variableExpression>
+    </variable>
+    <variable name="MontoGeneral" class="java.lang.Double" calculation="Sum">
+        <variableExpression><![CDATA["REGISTRADA".equals($F{estado}) ? $F{total} : 0.0]]></variableExpression>
+    </variable>
+    <variable name="CantGeneral" class="java.lang.Integer" calculation="Sum">
+        <variableExpression><![CDATA["REGISTRADA".equals($F{estado}) ? 1 : 0]]></variableExpression>
+    </variable>
+
+    <group name="Vendedor">
+        <groupExpression><![CDATA[$F{id_empleado}]]></groupExpression>
+        <groupHeader>
+            <band height="24">
+                <rectangle>
+                    <reportElement x="0" y="2" width="535" height="20" backcolor="#111111"/>
+                    <graphicElement><pen lineWidth="0"/></graphicElement>
+                </rectangle>
+                <textField>
+                    <reportElement x="6" y="2" width="520" height="20" forecolor="#FFFFFF"/>
+                    <textElement verticalAlignment="Middle"><font size="10" isBold="true"/></textElement>
+                    <textFieldExpression><![CDATA["Vendedor: " + $F{vendedor} + "  (" + $F{id_empleado} + ")"]]></textFieldExpression>
+                </textField>
+            </band>
+        </groupHeader>
+        <groupFooter>
+            <band height="26">
+                <line><reportElement x="0" y="2" width="535" height="1" forecolor="#999999"/></line>
+                <textField pattern="#,##0.00">
+                    <reportElement x="250" y="6" width="285" height="16"/>
+                    <textElement textAlignment="Right"><font isBold="true"/></textElement>
+                    <textFieldExpression><![CDATA["Ventas registradas: " + $V{CantRegistradas} + "   Subtotal: S/ " + new java.text.DecimalFormat("#,##0.00").format($V{MontoRegistrado})]]></textFieldExpression>
+                </textField>
+            </band>
+        </groupFooter>
+    </group>
+
+    <title>
+        <band height="70">
+            <staticText>
+                <reportElement x="0" y="0" width="535" height="26"/>
+                <textElement><font size="18" isBold="true"/></textElement>
+                <text><![CDATA[NON CONFORMIST — Reporte de ventas]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="0" y="28" width="535" height="14" forecolor="#555555"/>
+                <textElement><font size="9"/></textElement>
+                <textFieldExpression><![CDATA["Periodo: " + $P{FECHA_DESDE} + " al " + $P{FECHA_HASTA} + "   ·   " + $P{ALCANCE}]]></textFieldExpression>
+            </textField>
+            <staticText>
+                <reportElement x="0" y="44" width="535" height="14" forecolor="#555555"/>
+                <textElement><font size="8"/></textElement>
+                <text><![CDATA[Fuente de datos: consulta SQL directa a la base de datos MySQL (JDBC).]]></text>
+            </staticText>
+            <line><reportElement x="0" y="64" width="535" height="2"/></line>
+        </band>
+    </title>
+
+    <columnHeader>
+        <band height="18">
+            <staticText><reportElement x="0" y="2" width="45" height="14"/><textElement><font isBold="true"/></textElement><text><![CDATA[Venta]]></text></staticText>
+            <staticText><reportElement x="48" y="2" width="95" height="14"/><textElement><font isBold="true"/></textElement><text><![CDATA[Fecha y hora]]></text></staticText>
+            <staticText><reportElement x="146" y="2" width="150" height="14"/><textElement><font isBold="true"/></textElement><text><![CDATA[Cliente]]></text></staticText>
+            <staticText><reportElement x="300" y="2" width="75" height="14"/><textElement><font isBold="true"/></textElement><text><![CDATA[Pago]]></text></staticText>
+            <staticText><reportElement x="378" y="2" width="75" height="14"/><textElement><font isBold="true"/></textElement><text><![CDATA[Estado]]></text></staticText>
+            <staticText><reportElement x="455" y="2" width="80" height="14"/><textElement textAlignment="Right"><font isBold="true"/></textElement><text><![CDATA[Total (S/)]]></text></staticText>
+        </band>
+    </columnHeader>
+
+    <detail>
+        <band height="15">
+            <textField><reportElement x="0" y="0" width="45" height="14"/><textFieldExpression><![CDATA["B-" + String.format("%06d", $F{id_venta})]]></textFieldExpression></textField>
+            <textField pattern="dd/MM/yyyy HH:mm"><reportElement x="48" y="0" width="95" height="14"/><textFieldExpression><![CDATA[$F{fecha_hora}]]></textFieldExpression></textField>
+            <textField textAdjust="StretchHeight"><reportElement x="146" y="0" width="150" height="14"/><textFieldExpression><![CDATA[$F{cliente}]]></textFieldExpression></textField>
+            <textField><reportElement x="300" y="0" width="75" height="14"/><textFieldExpression><![CDATA[$F{metodo_pago}]]></textFieldExpression></textField>
+            <textField>
+                <reportElement x="378" y="0" width="75" height="14">
+                </reportElement>
+                <textFieldExpression><![CDATA[$F{estado}]]></textFieldExpression>
+            </textField>
+            <textField pattern="#,##0.00"><reportElement x="455" y="0" width="80" height="14"/><textElement textAlignment="Right"/><textFieldExpression><![CDATA[$F{total}]]></textFieldExpression></textField>
+        </band>
+    </detail>
+
+    <pageFooter>
+        <band height="18">
+            <textField><reportElement x="0" y="2" width="400" height="14" forecolor="#777777"/><textElement><font size="7"/></textElement><textFieldExpression><![CDATA["Generado el " + new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm").format(new java.util.Date())]]></textFieldExpression></textField>
+            <textField><reportElement x="435" y="2" width="100" height="14" forecolor="#777777"/><textElement textAlignment="Right"><font size="7"/></textElement><textFieldExpression><![CDATA["Página " + $V{PAGE_NUMBER}]]></textFieldExpression></textField>
+        </band>
+    </pageFooter>
+
+    <summary>
+        <band height="40">
+            <line><reportElement x="0" y="4" width="535" height="2"/></line>
+            <textField>
+                <reportElement x="150" y="12" width="385" height="18"/>
+                <textElement textAlignment="Right"><font size="11" isBold="true"/></textElement>
+                <textFieldExpression><![CDATA["TOTAL GENERAL (" + $V{CantGeneral} + " ventas registradas): S/ " + new java.text.DecimalFormat("#,##0.00").format($V{MontoGeneral})]]></textFieldExpression>
+            </textField>
+        </band>
+    </summary>
+
+    <noData>
+        <band height="60">
+            <staticText>
+                <reportElement x="0" y="20" width="535" height="20"/>
+                <textElement textAlignment="Center"><font size="11"/></textElement>
+                <text><![CDATA[No hay ventas en el periodo seleccionado.]]></text>
+            </staticText>
+        </band>
+    </noData>
+</jasperReport>

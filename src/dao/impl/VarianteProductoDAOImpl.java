@@ -204,4 +204,29 @@ public class VarianteProductoDAOImpl implements VarianteProductoDAO {
             );
         }
     }
+
+    @Override
+    public boolean reponerStock(Connection cn, int idVariante, int cantidad) {
+        String sql = "UPDATE variante_producto SET stock = stock + ? WHERE id_variante = ?";
+        try (PreparedStatement ps = cn.prepareStatement(sql)) {
+            ps.setInt(1, cantidad);
+            ps.setInt(2, idVariante);
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            throw new RuntimeException("Error al reponer stock: " + e.getMessage(), e);
+        }
+    }
+
+    @Override
+    public int obtenerStock(Connection cn, int idVariante) {
+        String sql = "SELECT stock FROM variante_producto WHERE id_variante = ?";
+        try (PreparedStatement ps = cn.prepareStatement(sql)) {
+            ps.setInt(1, idVariante);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt("stock") : -1;
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Error al leer stock: " + e.getMessage(), e);
+        }
+    }
 }

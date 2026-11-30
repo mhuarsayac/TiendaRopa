@@ -88,9 +88,19 @@ public class VentaDAOImpl implements VentaDAO {
 
     @Override
     public boolean actualizar(VentaModel c) {
+        try (Connection cn = DatabaseConnector.getConnection()) {
+            return actualizar(cn, c);
+        } catch (SQLException e) {
+            System.out.println("Error al actualizar: " + e.getMessage());
+            return false;
+        }
+    }
+
+    // actualizar para la transaccion de anulacion (misma conexion que la reposicion de stock)
+    @Override
+    public boolean actualizar(Connection cn, VentaModel c) {
         String sql = "UPDATE venta SET total = ?, estado = ? WHERE id_venta = ?";
-        try (Connection cn = DatabaseConnector.getConnection();
-             PreparedStatement ps = cn.prepareStatement(sql)){
+        try (PreparedStatement ps = cn.prepareStatement(sql)){
 
             ps.setDouble(1, c.getTotal());
             ps.setString(2, c.getEstado());

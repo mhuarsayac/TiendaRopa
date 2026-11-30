@@ -27,14 +27,12 @@ public class ClienteDAOImpl implements ClienteDAO {
                 + "codigo_postal, telefono, correo) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         String sqlCliente = "INSERT INTO cliente (id_cliente, id_persona, id_nivel_cliente, fecha_registro) VALUES (?, ?, ?, ?)";
 
-        try {
-            Connection cn = DatabaseConnector.getConnection();
+        try (Connection cn = DatabaseConnector.getConnection()) {
 
             cn.setAutoCommit(false);
 
-            try {
-                PreparedStatement psPersona = cn.prepareStatement(sqlPersona);
-                PreparedStatement psCliente = cn.prepareStatement(sqlCliente);
+            try (PreparedStatement psPersona = cn.prepareStatement(sqlPersona);
+                 PreparedStatement psCliente = cn.prepareStatement(sqlCliente)) {
 
                 //Tabla persona
                 psPersona.setString(1, clienteModel.getIdPersona());
@@ -70,7 +68,13 @@ public class ClienteDAOImpl implements ClienteDAO {
             System.out.println("Error de conexión: " + error.getMessage());
             return false;
         }
-    };
+    }
+
+    @Override
+    public String siguienteIdCliente() {
+        return Codigos.siguiente("cliente", "id_cliente", "CLI-");
+    }
+
     // Convierte la fila actual del ResultSet en un ClienteModel
     private ClienteModel armarCliente(ResultSet rs) throws SQLException {
         return new ClienteModel(

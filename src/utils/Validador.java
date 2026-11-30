@@ -21,7 +21,9 @@ public final class Validador {
     /** Estados válidos para: usuario.activo, producto.activo */
     public static final String[] ESTADOS_ACTIVO = {ACTIVO, INACTIVO, "S", "N"};
 
-    public static final String[] TIPOS_EMPLEADO = {"ADMINISTRADOR", "VENDEDOR"};
+    public static final String ADMINISTRADOR = "ADMINISTRADOR";
+    public static final String VENDEDOR = "VENDEDOR";
+    public static final String[] TIPOS_EMPLEADO = {ADMINISTRADOR, VENDEDOR};
     public static final String[] ESTADOS_EMPLEADO = {"ACTIVO", "SUSPENDIDO", "DESPEDIDO"};
     public static final String[] ESTADOS = {REGISTRADA, ANULADA};
     public static final String[] METODOS_PAGO = {"EFECTIVO", "TARJETA", "YAPE", "PLIN", "TRANSFERENCIA"};
@@ -74,6 +76,11 @@ public final class Validador {
     public static boolean estaEn(String valor, String... permitidos) {
         if (valor == null) return false;
         return Arrays.stream(permitidos).anyMatch(p -> p.equalsIgnoreCase(valor.trim()));
+    }
+
+    /** Rol del empleado (empleado.tipo) igual a ADMINISTRADOR. */
+    public static boolean esAdministrador(String tipoEmpleado) {
+        return estaEn(tipoEmpleado, ADMINISTRADOR);
     }
 
     public static boolean esEstadoActivoValido(String valor) {

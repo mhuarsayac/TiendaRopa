@@ -16,10 +16,20 @@ public class MovimientoStockDAOImpl implements MovimientoStockDAO {
 
     @Override
     public boolean insertar(MovimientoStockModel p) {
+        try (Connection cn = DatabaseConnector.getConnection()) {
+            return insertar(cn, p);
+        } catch (SQLException e) {
+            System.out.println("Error al insertar: " + e.getMessage());
+            return false;
+        }
+    }
+
+    // insertar para la transaccion de venta/anulacion/ajuste: usa la conexion de la transaccion
+    @Override
+    public boolean insertar(Connection cn, MovimientoStockModel p) {
         String sql = "INSERT INTO movimiento_stock (id_variante, id_venta, tipo, cantidad, stock_resultante, fecha_hora, observacion) " +
                 "VALUES (?, ?, ?, ?, ?, ?, ?)";
-        try (Connection cn = DatabaseConnector.getConnection();
-             PreparedStatement ps = cn.prepareStatement(sql)) {
+        try (PreparedStatement ps = cn.prepareStatement(sql)) {
             ps.setInt(1, p.getIdVariante());
             if (p.getIdVenta() <= 0) {
                 ps.setNull(2, java.sql.Types.INTEGER);

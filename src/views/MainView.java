@@ -65,9 +65,9 @@ public class MainView {
                 System.out.println("\nBienvenido, " + empleado.getPrimerNombre() + " (" + empleado.getTipo() + ")");
 
                 if (empleado.getTipo().equalsIgnoreCase("ADMINISTRADOR")) {
-                    ejecutarMenuAdministrador(empleado.getIdEmpleado());
+                    ejecutarMenuAdministrador(empleado);
                 } else {
-                    ejecutarMenuVendedor(empleado.getIdEmpleado());
+                    ejecutarMenuVendedor(empleado);
                 }
             }
         }
@@ -81,10 +81,12 @@ public class MainView {
         System.out.println("3. Registrar venta");
         System.out.println("4. Ver mis ventas");
         System.out.println("5. Ver mis bonos");
-        System.out.println("6. Cerrar sesión");
+        System.out.println("6. Registrar cliente");
+        System.out.println("7. Cerrar sesión");
     }
 
-    private void ejecutarMenuVendedor(String idEmpleado) {
+    private void ejecutarMenuVendedor(EmpleadoModel vendedor) {
+        String idEmpleado = vendedor.getIdEmpleado();
         boolean sesionActiva = true;
         while (sesionActiva) {
             mostrarMenuVendedor();
@@ -112,6 +114,9 @@ public class MainView {
                     ventaController.consultarBonos(idEmpleado, anio, mes);
                     break;
                 case 6:
+                    registrarCliente();
+                    break;
+                case 7:
                     sesionActiva = false;
                     break;
                 default:
@@ -205,7 +210,8 @@ public class MainView {
         System.out.println("23. Cerrar sesión");
     }
 
-    private void ejecutarMenuAdministrador(String idEmpleado) {
+    private void ejecutarMenuAdministrador(EmpleadoModel administrador) {
+        String idEmpleado = administrador.getIdEmpleado();
         boolean sesionActiva = true;
         while (sesionActiva) {
             mostrarMenuAdministrador();
@@ -296,10 +302,10 @@ public class MainView {
                     buscarVenta();
                     break;
                 case 25:
-                    modificarVenta();
+                    modificarVenta(administrador);
                     break;
                 case 26:
-                    eliminarVenta();
+                    eliminarVenta(administrador);
                     break;
                 case 27:
                     buscarDetalleVenta();
@@ -769,7 +775,8 @@ public class MainView {
             }
 
             double precioUnitario = producto.getPrecio();
-            double subtotal = Math.round(cantidad * precioUnitario * 100.0) / 100.0;
+            // mismo cálculo que la interfaz gráfica: incluye el descuento por volumen del producto
+            double subtotal = varianteProductoController.calcularSubtotal(producto, cantidad);
 
             total += subtotal;
 
@@ -786,6 +793,9 @@ public class MainView {
             }
         }
 
+        System.out.print("Método de pago (EFECTIVO / TARJETA / YAPE / PLIN / TRANSFERENCIA): ");
+        String metodoPago = leerDeLista(Validador.METODOS_PAGO);
+
         System.out.println("\n===== RESUMEN DE VENTA =====");
         System.out.println("Cliente: " + idCliente);
         System.out.println("Total: S/ " + total);
@@ -796,6 +806,7 @@ public class MainView {
                 fechaHora,
                 total,
                 estado,
+                metodoPago,
                 detalles
         );
 
@@ -814,7 +825,7 @@ public class MainView {
         ventaController.mostrarVentaPorCodigo(idVenta);
     }
 
-    private void modificarVenta() {
+    private void modificarVenta(EmpleadoModel actor) {
         System.out.println("--- MODIFICAR VENTA ---");
         System.out.print("ID Venta: ");
         int idVenta = leerEnteroPositivo();
@@ -822,13 +833,13 @@ public class MainView {
         double total = leerDecimal();
         System.out.print("Nuevo estado (REGISTRADA / ANULADA): ");
         String estado = leerEstado();
-        ventaController.actualizarVenta(idVenta, total, estado);
+        ventaController.actualizarVenta(actor, idVenta, total, estado);
     }
 
-    private void eliminarVenta() {
+    private void eliminarVenta(EmpleadoModel actor) {
         System.out.print("\nIngrese el ID de la venta a eliminar: ");
         int idVenta = leerEnteroPositivo();
-        ventaController.eliminarVenta(idVenta);
+        ventaController.eliminarVenta(actor, idVenta);
     }
 
     private void registrarDetalleVenta() {

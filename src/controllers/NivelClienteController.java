@@ -5,6 +5,9 @@ import dao.impl.NivelClienteDAOImpl;
 import models.NivelClienteModel;
 import utils.Validador;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class NivelClienteController {
     private final NivelClienteDAO nivelClienteDAO = new NivelClienteDAOImpl();
 
@@ -19,6 +22,12 @@ public class NivelClienteController {
         } else {
             System.out.println("No se pudo registrar el nivel de cliente.");
         }
+    }
+
+    /** Para la interfaz gráfica (listas desplegables). */
+    public List<NivelClienteModel> listar() {
+        List<NivelClienteModel> lista = nivelClienteDAO.listarTodos();
+        return lista == null ? new ArrayList<>() : lista;
     }
 
     public void mostrarTodos() {

@@ -5,6 +5,9 @@ import dao.impl.CategoriaDAOImpl;
 import models.CategoriaModel;
 import utils.Validador;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class CategoriaController {
     private final CategoriaDAO categoriaDAO = new CategoriaDAOImpl();
 
@@ -19,6 +22,12 @@ public class CategoriaController {
         } else {
             System.out.println("No se pudo registrar la categoria.");
         }
+    }
+
+    /** Para la interfaz gráfica (listas desplegables). */
+    public List<CategoriaModel> listar() {
+        List<CategoriaModel> lista = categoriaDAO.listarTodos();
+        return lista == null ? new ArrayList<>() : lista;
     }
 
     public void mostrarTodos() {

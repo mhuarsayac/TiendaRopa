@@ -118,6 +118,12 @@ public abstract class PersonaModel {
         this.correo = correo;
     }
 
+    /** Primer nombre + apellido paterno, para mostrar en pantallas y boletas. */
+    public String getNombreCompleto() {
+        return ((primerNombre == null ? "" : primerNombre) + " "
+                + (apellidoPaterno == null ? "" : apellidoPaterno)).trim();
+    }
+
     public void mostrarInformacion(){
         System.out.println("=== Datos de Persona ===");
         System.out.println("ID Persona: " + idPersona);

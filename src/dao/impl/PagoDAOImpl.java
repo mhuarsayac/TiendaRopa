@@ -15,9 +15,19 @@ import java.util.List;
 public class PagoDAOImpl implements PagoDAO {
     @Override
     public boolean insertar(PagoModel p) {
+        try (Connection cn = DatabaseConnector.getConnection()) {
+            return insertar(cn, p);
+        } catch (SQLException e) {
+            System.out.println("Error al insertar: " + e.getMessage());
+            return false;
+        }
+    }
+
+    // insertar para la transaccion de venta: usa la misma conexion que venta, detalle y stock
+    @Override
+    public boolean insertar(Connection cn, PagoModel p) {
         String sql = "INSERT INTO pago (id_venta, metodo_pago, monto, fecha_pago) VALUES (?, ?, ?, ?)";
-        try (Connection cn = DatabaseConnector.getConnection();
-             PreparedStatement ps = cn.prepareStatement(sql)) {
+        try (PreparedStatement ps = cn.prepareStatement(sql)) {
             ps.setInt(1, p.getIdVenta());
             ps.setString(2, p.getMetodoPago());
             ps.setDouble(3, p.getMonto());

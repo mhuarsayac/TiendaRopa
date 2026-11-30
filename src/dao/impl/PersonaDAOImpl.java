@@ -40,4 +40,9 @@ public class PersonaDAOImpl implements PersonaDAO {
             return false;
         }
     }
+
+    @Override
+    public String siguienteIdPersona() {
+        return Codigos.siguiente("persona", "id_persona", "PER-");
+    }
 }

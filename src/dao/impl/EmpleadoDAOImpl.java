@@ -277,4 +277,9 @@ public class EmpleadoDAOImpl implements EmpleadoDAO {
         }
         return null;
     }
+
+    @Override
+    public String siguienteIdEmpleado() {
+        return Codigos.siguiente("empleado", "id_empleado", "EMP-");
+    }
 }
